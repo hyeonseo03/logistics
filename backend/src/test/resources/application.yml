@@ -28,3 +28,8 @@ app:
     enabled: false
   upload:
     dir: build/test-uploads # 테스트에서 올린 이미지는 build 폴더에 저장 (gradlew clean 하면 지워진다)
+  # 테스트는 실제 Pixabay 를 부르지 않는다 (PixabayClient 를 @MockitoBean 가짜로 바꿔서 확인)
+  pixabay:
+    api-key: ""               # 내 PC 에 PIXABAY_API_KEY 가 있어도 테스트에서는 쓰지 않는다
+    auto-fill-on-startup: false
+    request-delay-ms: 0

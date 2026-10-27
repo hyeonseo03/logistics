@@ -42,3 +42,7 @@ app:
     enabled: true                # orders 가 비어 있으면 샘플 주문·배송 데이터를 넣는다
   upload:
     dir: uploads                 # 상품 이미지 저장 폴더 (backend/uploads, git 에 올리지 않는다). /uploads/** 주소로 제공
+  pixabay:
+    api-key: ${PIXABAY_API_KEY:} # 상품 사진 검색 키 (비어 있으면 사진 검색 기능만 꺼지고 서버는 정상 실행)
+    auto-fill-on-startup: true   # 서버 시작 시 사진이 없는 상품에 사진을 자동으로 넣는다 (키가 있을 때만)
+    request-delay-ms: 700        # 자동 채우기에서 요청 사이에 쉬는 시간 (Pixabay 분당 요청 제한 대비)

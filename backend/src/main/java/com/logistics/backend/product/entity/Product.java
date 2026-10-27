@@ -43,17 +43,26 @@ public class Product {
 
     private String imageUrl; // 이미지가 없으면 null
 
+    @Column(length = 100)
+    private String imageKeyword; // 사진 자동 검색어 (영어 권장, 예: "hair dryer"). 없으면 상품 이름으로 검색
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
     public Product(Category category, String name, String description, int price,
                    String optionName, String imageUrl, LocalDateTime createdAt) {
+        this(category, name, description, price, optionName, imageUrl, null, createdAt);
+    }
+
+    public Product(Category category, String name, String description, int price,
+                   String optionName, String imageUrl, String imageKeyword, LocalDateTime createdAt) {
         this.category = category;
         this.name = name;
         this.description = description;
         this.price = price;
         this.optionName = optionName;
         this.imageUrl = imageUrl;
+        this.imageKeyword = imageKeyword;
         this.createdAt = createdAt;
     }
 
@@ -62,13 +71,22 @@ public class Product {
         this.imageUrl = imageUrl;
     }
 
+    // 샘플 데이터: 예전에 넣은 상품에 검색어가 비어 있으면 채운다
+    public void fillImageKeywordIfEmpty(String imageKeyword) {
+        if (this.imageKeyword == null) {
+            this.imageKeyword = imageKeyword;
+        }
+    }
+
     // 관리자 상품 수정
-    public void update(Category category, String name, String description, int price, String optionName, String imageUrl) {
+    public void update(Category category, String name, String description, int price,
+                       String optionName, String imageUrl, String imageKeyword) {
         this.category = category;
         this.name = name;
         this.description = description;
         this.price = price;
         this.optionName = optionName;
         this.imageUrl = imageUrl;
+        this.imageKeyword = imageKeyword;
     }
 }

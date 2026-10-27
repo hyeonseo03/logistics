@@ -16,6 +16,8 @@
 | 403 | `FORBIDDEN` | 권한 없음 (일반 회원이 `/api/admin/**`) |
 | 404 | `PRODUCT_NOT_FOUND`, `ORDER_NOT_FOUND` 등 | 없음 (다른 회원의 주문도 404) |
 | 409 | `OUT_OF_STOCK`, `INVALID_STATUS_CHANGE`, `ADDRESS_CHANGE_NOT_ALLOWED`, `CONCURRENT_MODIFICATION`, `DUPLICATE_EMAIL`, `PRODUCT_IN_USE` | 업무 규칙 충돌 |
+| 502 | `IMAGE_DOWNLOAD_FAILED` | Pixabay 사진을 내려받지 못함 (없는 사진, Pixabay 가 아닌 주소, 이미지가 아닌 파일) |
+| 503 | `IMAGE_SEARCH_UNAVAILABLE` | 서버에 `PIXABAY_API_KEY` 가 없어 사진 검색 기능이 꺼져 있음 |
 
 권한 요약
 
@@ -104,7 +106,7 @@
 
 | 메서드 | 주소 | 설명 |
 |---|---|---|
-| GET | `/api/products?categoryId=` | 상품 목록 (`ProductResponse[]`: 상품 + `categoryName` + `totalStock`) |
+| GET | `/api/products?categoryId=` | 상품 목록 (`ProductResponse[]`: 상품 + `categoryName` + `imageKeyword` + `totalStock`) |
 | GET | `/api/products/{id}` | 상품 상세 |
 | GET | `/api/products/{id}/inventories` | 상품의 물류센터별 재고 |
 | GET | `/api/categories` | 카테고리 목록 |
@@ -282,10 +284,13 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 |---|---|---|
 | GET | `/api/admin/dashboard` | 대시보드 |
 | GET | `/api/admin/products` | 상품 목록 |
-| POST | `/api/admin/products` | 상품 등록. 201 |
+| POST | `/api/admin/products` | 상품 등록. 201. `imageUrl` 이 비어 있으면 Pixabay 검색 결과 1번째 사진을 자동으로 넣는다 (실패해도 등록은 성공, 사진만 없음) |
 | PUT | `/api/admin/products/{id}` | 상품 수정 |
 | DELETE | `/api/admin/products/{id}` | 상품 삭제. 주문 이력이 있으면 409 `PRODUCT_IN_USE`. 204 |
 | POST | `/api/admin/products/{id}/image` | 상품 사진 업로드 (multipart, 이름표 `file`). jpg·png·webp, 5MB 이하. 형식이 틀리면 400 `INVALID_IMAGE`, 크면 413 `IMAGE_TOO_LARGE`. 응답은 `imageUrl` 이 `/uploads/products/...` 로 바뀐 `ProductResponse` |
+| GET | `/api/admin/products/{id}/image-candidates?keyword=` | Pixabay 사진 후보 3장. `keyword` 가 없으면 상품의 `imageKeyword` → 상품 이름으로 검색. 결과가 없으면 `[]`. 키가 없으면 503 `IMAGE_SEARCH_UNAVAILABLE` |
+| POST | `/api/admin/products/{id}/image/pixabay` | 고른 사진으로 저장 `{ "pixabayId": 123 }`. 서버가 내려받아 `/uploads/products/...` 에 저장하고 예전 사진은 지운다. 실패하면 502 `IMAGE_DOWNLOAD_FAILED` |
+| POST | `/api/admin/products/images/auto-fill` | 사진이 없는 상품 전부 자동으로 채우기 `{ "filled": 30, "failed": 2 }`. 요청 사이 0.7초씩 쉬므로 상품이 많으면 수십 초 걸린다 |
 | GET | `/api/admin/inventories` | 재고 목록 |
 | PUT | `/api/admin/inventories` | 재고 조정 `{ "productId": 1, "warehouseId": 2, "quantity": 50 }` (비관적 락) |
 | GET | `/api/admin/warehouses` | 물류센터 목록 |
@@ -298,8 +303,22 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 | GET | `/api/admin/analytics` | 통계: 최근 14일 일별 주문·매출, 카테고리별 매출, 인기 상품 TOP 5, 센터별 출고 수량, 취소·회수 건수 |
 
 ```jsonc
-// POST/PUT /api/admin/products
-{ "categoryId": 1, "name": "새 상품", "description": "설명", "price": 12000, "optionName": null, "imageUrl": null }
+// POST/PUT /api/admin/products  (imageKeyword: 사진 검색어, 선택, 영어 권장, 100자 이하)
+{ "categoryId": 1, "name": "새 상품", "description": "설명", "price": 12000, "optionName": null, "imageUrl": null, "imageKeyword": "hair dryer" }
+
+// GET /api/admin/products/5/image-candidates?keyword=hair%20dryer
+[
+  { "pixabayId": 3421837, "previewUrl": "https://cdn.pixabay.com/photo/.../hair-dryer_150.jpg",
+    "pageUrl": "https://pixabay.com/photos/hair-dryer-3421837/", "author": "사진 올린 사람" },
+  "... 최대 3장"
+]
+
+// POST /api/admin/products/5/image/pixabay
+{ "pixabayId": 3421837 }
+// → 200 ProductResponse ("imageUrl": "/uploads/products/5-....jpg")
+
+// POST /api/admin/products/images/auto-fill
+{ "filled": 30, "failed": 2 }
 
 // GET /api/admin/dashboard
 {
@@ -315,6 +334,13 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 // 페이징 응답 공통 모양
 { "content": [ ... ], "page": 0, "size": 20, "totalElements": 8, "totalPages": 1 }
 ```
+
+상품 사진(Pixabay) 규칙
+- API 키는 백엔드 환경변수 `PIXABAY_API_KEY` 로만 쓰고 프론트에 내려주지 않는다. 로그의 요청 주소는 `key=***` 로 가린다.
+- 프론트는 사진 **주소**가 아니라 `pixabayId` 만 보낸다. 서버가 그 id 로 Pixabay 에 다시 물어봐서 얻은 주소만, 그것도 `https://pixabay.com` / `https://cdn.pixabay.com` 일 때만 내려받는다 (SSRF 방지).
+- Pixabay 주소를 DB 에 그대로 저장하지 않고(핫링크 금지) 내 서버 `/uploads/products/` 에 내려받아 저장한다. 5MB 이하, 매직 넘버가 jpg·png·webp 인 파일만.
+- 검색 결과는 24시간 서버 메모리에 캐시한다 (같은 검색어는 Pixabay 를 다시 부르지 않음).
+- 서버 시작 시 `app.pixabay.auto-fill-on-startup: true` 이고 키가 있으면 사진이 없는 상품을 자동으로 채운다. 관리자가 올린 사진은 덮어쓰지 않는다.
 
 관리자 상태 변경 시 자동으로 일어나는 일: 상태 이력(`order_status_history`) 기록, 배송 상태·배송 이력(`shipment_events`) 기록, 출고 시 실물재고 차감·운송장 번호 발급, 회수완료 시 재고 복구·환불.
 

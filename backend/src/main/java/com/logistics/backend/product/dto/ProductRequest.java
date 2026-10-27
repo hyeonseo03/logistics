@@ -23,6 +23,9 @@ public record ProductRequest(
         int price,
 
         String optionName, // 없으면 null
-        String imageUrl    // 없으면 null
+        String imageUrl,   // 없으면 null → 등록할 때 Pixabay 에서 사진을 자동으로 찾아 넣는다
+
+        @Size(max = 100, message = "사진 검색어는 100자 이하로 입력해 주세요.")
+        String imageKeyword // 사진 검색어 (선택, 영어 권장). 비어 있으면 상품 이름으로 검색
 ) {
 }

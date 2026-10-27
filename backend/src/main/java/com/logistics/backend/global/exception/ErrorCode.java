@@ -41,6 +41,8 @@ public enum ErrorCode {
     INVALID_IMAGE(HttpStatus.BAD_REQUEST, "jpg, png, webp 형식의 이미지만 올릴 수 있습니다."),
     IMAGE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "이미지는 5MB 이하만 올릴 수 있습니다."),
     IMAGE_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "이미지를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요."),
+    IMAGE_SEARCH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "사진 검색 기능이 설정되지 않았습니다."),
+    IMAGE_DOWNLOAD_FAILED(HttpStatus.BAD_GATEWAY, "사진을 내려받지 못했습니다. 다른 사진을 선택해 주세요."),
 
     // 장바구니·주문
     CART_EMPTY(HttpStatus.BAD_REQUEST, "주문할 상품이 장바구니에 없습니다."),

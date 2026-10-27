@@ -69,6 +69,7 @@ public class ProductService {
                 request.price(),
                 blankToNull(request.optionName()),
                 blankToNull(request.imageUrl()),
+                blankToNull(request.imageKeyword()),
                 LocalDateTime.now()
         ));
         return ProductResponse.from(product, 0); // 새 상품은 재고가 없다 (재고 조정 API 로 넣는다)
@@ -84,7 +85,8 @@ public class ProductService {
                 request.description().trim(),
                 request.price(),
                 blankToNull(request.optionName()),
-                blankToNull(request.imageUrl())
+                blankToNull(request.imageUrl()),
+                blankToNull(request.imageKeyword())
         );
         return ProductResponse.from(product, inventoryRepository.sumTotalStockByProductId(id));
     }

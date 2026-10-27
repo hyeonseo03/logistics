@@ -14,6 +14,7 @@ public record ProductResponse(
         int price,
         String optionName,
         String imageUrl,
+        String imageKeyword, // 사진 자동 검색어 (없으면 null)
         LocalDateTime createdAt,
         long totalStock // 모든 물류센터의 판매가능재고 합계 (재고 상태 판단은 프론트 lib/stock.ts 가 한다)
 ) {
@@ -28,6 +29,7 @@ public record ProductResponse(
                 product.getPrice(),
                 product.getOptionName(),
                 product.getImageUrl(),
+                product.getImageKeyword(),
                 product.getCreatedAt(),
                 totalStock
         );

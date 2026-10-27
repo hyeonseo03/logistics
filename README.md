@@ -24,6 +24,7 @@ docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.
 **관리자** (`/admin`, ADMIN 만)
 - 대시보드: 오늘 주문·매출, 상태별 주문 수, 품절 임박 재고, 지연 배송, 최근 7일 차트
 - 상품 등록·수정·삭제 + 사진 업로드(jpg·png·webp, 5MB 이하, 미리보기)
+- 상품 사진: Pixabay API 로 자동 검색 (키는 환경변수, 백엔드만 사용, 서버에 내려받아 저장). 후보 3장 중 고르기, 사진 없는 상품 한 번에 채우기
 - 물류센터별 재고 조정, 주문 상태 변경(포장 → 출고 → 배송중 → 배송완료, 회수 완료), 배송 목록(예상 도착·지연), 회원 목록, 통계 분석
 
 **백엔드에서 신경 쓴 점**
@@ -57,7 +58,8 @@ cp .env.example .env      # 값을 채운다 (아래 "환경변수" 참고). .en
 ```
 처음 실행하면 자동으로 만들어지는 것
 - 관리자 계정 (`ADMIN_EMAIL` / `ADMIN_PASSWORD`)
-- 카테고리 4개, 상품 12개, 물류센터 3곳(서울·경기·부산)과 재고
+- 카테고리 11개, 상품 49개, 물류센터 3곳(서울·경기·부산)과 재고 (이미 DB 가 있으면 없는 카테고리·상품만 추가)
+- `PIXABAY_API_KEY` 가 있으면 사진이 없는 상품에 Pixabay 사진을 자동으로 넣는다 (요청 사이 0.7초씩 쉬어서 처음엔 30초 정도 걸린다)
 - 샘플 주문 8건 (`orders` 가 비어 있을 때만. 샘플 고객은 로그인할 수 없으니 화면 확인은 직접 회원가입해서 한다)
 
 ### 3. 프론트엔드 (http://localhost:3000)
@@ -85,6 +87,7 @@ cd frontend && npx tsc --noEmit && npm run lint
 | `backend/.env` | `DB_PASSWORD` | PostgreSQL `postgres` 계정 비밀번호 |
 | | `JWT_SECRET` | 로그인 토큰 서명 키 (32자 이상의 임의 문자열) |
 | | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | 서버 시작 시 만들 관리자 계정 (비우면 만들지 않음, 이미 있으면 건너뜀) |
+| | `PIXABAY_API_KEY` | 상품 사진 검색 키 ([pixabay.com/api/docs](https://pixabay.com/api/docs/) 에서 무료 발급). 비우면 사진 검색만 꺼지고 서버는 정상 실행. 백엔드에서만 쓰므로 프론트에는 넣지 않는다 |
 | `frontend/.env.local` | `NEXT_PUBLIC_API_URL` | 백엔드 주소 (기본 `http://localhost:8080`) |
 
 - 백엔드는 `http://localhost:3000` 에서 오는 요청만 허용한다 (CORS, `SecurityConfig`).

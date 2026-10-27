@@ -55,6 +55,7 @@ erDiagram
         int price
         varchar option_name
         varchar image_url
+        varchar image_keyword "사진 검색어 (100자, null 가능)"
         timestamp created_at
     }
     warehouses {
@@ -161,7 +162,7 @@ erDiagram
 |---|---|---|
 | `users` | 회원 | `email` 유니크, 비밀번호는 BCrypt 해시 |
 | `user_addresses` | 회원 배송지 | 회원당 기본 배송지 1개 |
-| `categories`, `products` | 상품 | `image_url`: 관리자가 올린 사진이면 `/uploads/products/...` (파일은 `backend/uploads/`) |
+| `categories`, `products` | 상품 | `image_url`: 관리자가 올렸거나 Pixabay 에서 내려받은 사진이면 `/uploads/products/...` (파일은 `backend/uploads/`). `image_keyword`: Pixabay 사진 검색어 (영어 권장, 비어 있으면 상품 이름으로 검색) |
 | `warehouses` | 물류센터 | 서울·경기·부산 |
 | `inventories` | 센터별 재고 | `(product_id, warehouse_id)` 유니크. 판매가능재고 = `quantity - reserved_quantity` |
 | `cart_items` | 장바구니 | `(user_id, product_id)` 유니크 |

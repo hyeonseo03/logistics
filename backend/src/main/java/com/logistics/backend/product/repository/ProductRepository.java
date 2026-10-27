@@ -18,4 +18,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("select p from Product p join fetch p.category where p.id = :id")
     Optional<Product> findByIdWithCategory(Long id);
+
+    // 사진이 없는 상품 (자동 채우기 대상)
+    List<Product> findAllByImageUrlIsNullOrderById();
+
+    // 샘플 데이터: 같은 이름의 상품이 이미 있는지 확인
+    Optional<Product> findFirstByName(String name);
 }

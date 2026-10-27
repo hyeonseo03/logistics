@@ -13,14 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-// 관리자 상품 이미지 업로드
+// 상품 이미지 저장 (관리자 업로드 + Pixabay 에서 내려받은 사진이 같은 길을 거친다)
 // 1. 검사: 비어 있지 않은지, 5MB 이하인지, 확장자가 jpg/jpeg/png/webp 인지,
 //          파일 앞부분(매직 넘버)이 진짜 jpg/png/webp 인지 (확장자만 바꾼 다른 파일을 막는다)
 // 2. 저장: backend/uploads/products/{상품id}-{무작위}.{확장자}  (사용자가 보낸 파일 이름은 쓰지 않는다)
@@ -45,46 +44,79 @@ public class ProductImageService {
         this.productImageDir = Path.of(uploadDir, "products").toAbsolutePath().normalize();
     }
 
+    // 관리자가 직접 올린 파일
     @Transactional
     public ProductResponse upload(Long productId, MultipartFile file) {
-        Product product = productRepository.findByIdWithCategory(productId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+        Product product = findProduct(productId);
 
-        String extension = validate(file);
-        String fileName = productId + "-" + UUID.randomUUID() + "." + extension;
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.INVALID_IMAGE, "업로드할 이미지 파일을 선택해 주세요.");
+        }
+        if (file.getSize() > MAX_SIZE) {
+            throw new BusinessException(ErrorCode.IMAGE_TOO_LARGE); // 크기는 파일을 읽기 전에 먼저 확인한다
+        }
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new BusinessException(ErrorCode.INVALID_IMAGE, "이미지 파일을 읽지 못했습니다.");
+        }
+
+        store(product, bytes, extensionOf(file.getOriginalFilename()));
+        return toResponse(product);
+    }
+
+    // 다른 곳(Pixabay)에서 내려받은 사진. 이미 사진이 있어도 바꾼다 (관리자가 후보에서 직접 고른 경우)
+    @Transactional
+    public ProductResponse saveImage(Long productId, byte[] bytes, String extension) {
+        Product product = findProduct(productId);
+        store(product, bytes, extension);
+        return toResponse(product);
+    }
+
+    // 자동 채우기용: 사진이 아직 없을 때만 저장한다 → 관리자가 올린 사진은 절대 덮어쓰지 않는다
+    // (사진을 내려받는 사이에 관리자가 사진을 올렸을 수도 있어서, 저장 직전에 한 번 더 확인한다)
+    @Transactional
+    public boolean saveImageIfEmpty(Long productId, byte[] bytes, String extension) {
+        Product product = findProduct(productId);
+        if (product.getImageUrl() != null) {
+            return false;
+        }
+        store(product, bytes, extension);
+        return true;
+    }
+
+    // 검사 → 파일 저장 → 상품 주소 변경 → 예전 사진 삭제
+    private void store(Product product, byte[] bytes, String extension) {
+        String detected = validate(bytes, extension);
+        String fileName = product.getId() + "-" + UUID.randomUUID() + "." + detected;
 
         try {
             Files.createDirectories(productImageDir);
-            try (InputStream in = file.getInputStream()) {
-                Files.copy(in, productImageDir.resolve(fileName));
-            }
+            Files.write(productImageDir.resolve(fileName), bytes);
         } catch (IOException e) {
-            log.error("상품 이미지 저장 실패: productId={}", productId, e);
+            log.error("상품 이미지 저장 실패: productId={}", product.getId(), e);
             throw new BusinessException(ErrorCode.IMAGE_UPLOAD_FAILED);
         }
 
         String oldImageUrl = product.getImageUrl();
         product.changeImage(URL_PREFIX + fileName);
         deleteOldImage(oldImageUrl);
-
-        return ProductResponse.from(product, inventoryRepository.sumTotalStockByProductId(productId));
     }
 
     // 검사를 통과하면 저장할 확장자를 돌려준다 (jpeg 는 jpg 로 통일)
-    private String validate(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
+    private String validate(byte[] bytes, String extension) {
+        if (bytes == null || bytes.length == 0) {
             throw new BusinessException(ErrorCode.INVALID_IMAGE, "업로드할 이미지 파일을 선택해 주세요.");
         }
-        if (file.getSize() > MAX_SIZE) {
+        if (bytes.length > MAX_SIZE) {
             throw new BusinessException(ErrorCode.IMAGE_TOO_LARGE);
         }
-
-        String extension = extensionOf(file.getOriginalFilename());
-        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+        if (extension == null || !ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT))) {
             throw new BusinessException(ErrorCode.INVALID_IMAGE);
         }
 
-        String detected = detectImageType(file);
+        String detected = detectImageType(bytes);
         if (detected == null) {
             throw new BusinessException(ErrorCode.INVALID_IMAGE, "이미지 파일이 아니거나 손상된 파일입니다. (jpg, png, webp 만 가능)");
         }
@@ -95,15 +127,8 @@ public class ProductImageService {
     //  jpg : FF D8 FF
     //  png : 89 50 4E 47 0D 0A 1A 0A
     //  webp: "RIFF" ???? "WEBP"
-    private String detectImageType(MultipartFile file) {
-        byte[] head = new byte[12];
-        int read;
-        try (InputStream in = file.getInputStream()) {
-            read = in.readNBytes(head, 0, head.length);
-        } catch (IOException e) {
-            return null;
-        }
-
+    private String detectImageType(byte[] head) {
+        int read = head.length;
         if (read >= 3 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF) {
             return "jpg";
         }
@@ -118,11 +143,21 @@ public class ProductImageService {
         return null;
     }
 
-    private String extensionOf(String fileName) {
+    // 파일 이름이나 주소의 마지막 "." 뒤 글자 ("photo.JPEG" → "jpeg")
+    public static String extensionOf(String fileName) {
         if (fileName == null || !fileName.contains(".")) {
             return "";
         }
         return fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+    }
+
+    private Product findProduct(Long productId) {
+        return productRepository.findByIdWithCategory(productId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+    }
+
+    private ProductResponse toResponse(Product product) {
+        return ProductResponse.from(product, inventoryRepository.sumTotalStockByProductId(product.getId()));
     }
 
     // 예전에 우리가 올린 사진이면 파일을 지운다 (외부 주소이거나 없으면 아무것도 안 함)
