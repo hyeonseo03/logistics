@@ -17,6 +17,8 @@ import type { Claim, ClaimType } from "@/types/claim";
 import type { CancelOrderResponse, CreateOrderRequest, Order, OrderStatus } from "@/types/order";
 import type {
   Category,
+  ImageAutoFillResult,
+  ImageCandidate,
   Product,
   ProductRequest,
   ProductResponse,
@@ -77,6 +79,12 @@ export class ApiError extends Error {
   }
 }
 
+// 백엔드 메시지 대신 보여줄 안내 문구 (에러 code → 문구)
+const friendlyMessages: Record<string, string> = {
+  IMAGE_SEARCH_UNAVAILABLE: "사진 검색이 설정되지 않았어요. (관리자: PIXABAY_API_KEY 확인)",
+  IMAGE_DOWNLOAD_FAILED: "사진을 내려받지 못했어요. 다른 사진을 골라 주세요.",
+};
+
 // 백엔드에 요청을 보내고 JSON 응답을 돌려준다
 // - body 가 FormData 면 그대로(파일 업로드), 객체면 JSON 으로 보낸다
 // - 실패하면 ApiError 를 던진다 (메시지는 백엔드가 보낸 한국어 메시지)
@@ -111,6 +119,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     } catch {
       // 본문이 JSON 이 아니면 기본 메시지를 쓴다
     }
+
+    // 화면에 맞게 바꿔서 보여줄 안내 문구가 있으면 그것을 쓴다
+    message = friendlyMessages[code] ?? message;
 
     // 토큰이 만료되었거나 잘못되었으면 지운다 (다음 화면부터 로그인 안 한 상태가 된다)
     // 같은 401 이라도 "비밀번호가 틀림"(WRONG_PASSWORD, LOGIN_FAILED)은 로그인 상태와 관계없으므로 지우지 않는다
@@ -510,6 +521,26 @@ export async function uploadProductImage(productId: number, file: File): Promise
   const form = new FormData();
   form.append("file", file);
   return post<ProductResponse>(`/api/admin/products/${productId}/image`, form);
+}
+
+// ── 상품 사진 자동 검색 (Pixabay) ──
+// 브라우저는 Pixabay 를 직접 부르지 않는다. 항상 우리 백엔드만 부르고, Pixabay 키는 백엔드에만 있다
+
+// GET /api/admin/products/{id}/image-candidates?keyword= : 사진 후보 3장 (못 찾으면 빈 배열)
+// keyword 를 비우면 상품의 imageKeyword → 상품 이름으로 찾는다
+export async function getImageCandidates(productId: number, keyword?: string): Promise<ImageCandidate[]> {
+  const query = keyword?.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : "";
+  return get<ImageCandidate[]>(`/api/admin/products/${productId}/image-candidates${query}`);
+}
+
+// POST /api/admin/products/{id}/image/pixabay : 고른 사진으로 바꾼다 (사진 주소가 아니라 pixabayId 만 보낸다)
+export async function applyPixabayImage(productId: number, pixabayId: number): Promise<ProductResponse> {
+  return post<ProductResponse>(`/api/admin/products/${productId}/image/pixabay`, { pixabayId });
+}
+
+// POST /api/admin/products/images/auto-fill : 사진 없는 상품 전부 자동으로 채우기 (상품이 많으면 수십 초)
+export async function autoFillImages(): Promise<ImageAutoFillResult> {
+  return post<ImageAutoFillResult>("/api/admin/products/images/auto-fill");
 }
 
 // DELETE /api/admin/products/{id} (주문된 적 있는 상품이면 409 "주문 이력이 있는 상품은 삭제할 수 없습니다.")

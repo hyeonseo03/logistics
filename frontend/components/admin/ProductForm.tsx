@@ -2,28 +2,35 @@
 
 import { useState } from "react";
 import ImagePicker from "@/components/admin/ImagePicker";
-import type { Category, ProductRequest } from "@/types/product";
+import PixabayImagePicker from "@/components/admin/PixabayImagePicker";
+import type { Category, ProductRequest, ProductResponse } from "@/types/product";
 
 // 관리자 상품 등록/수정 폼 (등록할 때와 수정할 때 같이 쓴다)
 // 사진을 고르면 "저장" 할 때 상품 정보와 함께 올라간다 (onSubmit 의 두 번째 값)
+// 수정 화면(productId 가 있을 때)에서는 Pixabay 사진 후보 3장 고르기도 보여준다 (등록 전에는 상품 id 가 없어서 못 쓴다)
 export default function ProductForm({
   categories,
   initial,
   submitLabel,
   onSubmit,
   onCancel,
+  productId,
+  onImageApplied,
 }: {
   categories: Category[];
   initial: ProductRequest; // 처음 채워둘 값 (imageUrl 은 지금 등록된 사진)
   submitLabel: string;
   onSubmit: (request: ProductRequest, imageFile: File | null) => Promise<void>; // 실패하면 에러를 던진다
   onCancel: () => void;
+  productId?: number; // 수정할 때만
+  onImageApplied?: (product: ProductResponse) => void | Promise<void>; // Pixabay 사진으로 바꾼 뒤
 }) {
   const [categoryId, setCategoryId] = useState(initial.categoryId);
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
   const [price, setPrice] = useState(String(initial.price));
   const [optionName, setOptionName] = useState(initial.optionName ?? "");
+  const [imageKeyword, setImageKeyword] = useState(initial.imageKeyword ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null); // 새로 고른 사진
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -39,6 +46,7 @@ export default function ProductForm({
     if (name.trim().length > 100) return setError("상품 이름은 100자 이하로 입력해 주세요.");
     if (!description.trim()) return setError("상품 설명을 입력해 주세요.");
     if (!Number.isInteger(priceNumber) || priceNumber < 0) return setError("가격은 0 이상의 정수로 입력해 주세요.");
+    if (imageKeyword.trim().length > 100) return setError("사진 검색어는 100자 이하로 입력해 주세요.");
 
     setSaving(true);
     setError("");
@@ -51,6 +59,7 @@ export default function ProductForm({
           price: priceNumber,
           optionName: optionName.trim() || null,
           imageUrl: initial.imageUrl, // 사진은 이미지 업로드 API 로만 바꾼다 (수정할 때 기존 사진 유지)
+          imageKeyword: imageKeyword.trim() || null,
         },
         imageFile
       );
@@ -116,6 +125,18 @@ export default function ProductForm({
           />
         </label>
 
+        <label className="flex flex-col gap-1">
+          사진 검색어 (선택, 영어 추천)
+          <input
+            value={imageKeyword}
+            onChange={(e) => setImageKeyword(e.target.value)}
+            placeholder="예: hair dryer"
+            maxLength={100}
+            className="rounded border px-3 py-2"
+          />
+          <span className="text-xs text-gray-500">비워 두면 상품 이름으로 찾아요. 영어로 쓰면 더 잘 찾아요.</span>
+        </label>
+
         <ImagePicker
           currentImageUrl={initial.imageUrl}
           productName={name}
@@ -130,6 +151,14 @@ export default function ProductForm({
             setImagePreview(null);
           }}
         />
+
+        {productId !== undefined && onImageApplied && (
+          <PixabayImagePicker
+            productId={productId}
+            initialKeyword={initial.imageKeyword || initial.name}
+            onApplied={onImageApplied}
+          />
+        )}
 
         {error && <p className="text-red-600">{error}</p>}
 

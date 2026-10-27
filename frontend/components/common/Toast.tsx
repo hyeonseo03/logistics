@@ -1,11 +1,11 @@
 "use client";
 
-// 화면 오른쪽 아래에 잠깐 떴다가 사라지는 알림 (성공 / 실패)
+// 화면 오른쪽 아래에 잠깐 떴다가 사라지는 알림 (성공 / 실패 / 안내)
 // 사용법: const { showToast } = useToast(); showToast("저장되었습니다."); showToast("실패했습니다.", "error");
 
 import { createContext, useCallback, useContext, useState } from "react";
 
-type ToastType = "success" | "error";
+type ToastType = "success" | "error" | "info"; // info: 성공도 실패도 아닌 안내 (회색)
 
 interface ToastItem {
   id: number;
@@ -37,10 +37,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={toast.id}
             role="status"
             className={`rounded-lg px-4 py-3 text-sm text-white shadow-lg ${
-              toast.type === "success" ? "bg-green-600" : "bg-red-600"
+              toast.type === "success" ? "bg-green-600" : toast.type === "error" ? "bg-red-600" : "bg-gray-700"
             }`}
           >
-            {toast.type === "success" ? "✓ " : "⚠ "}
+            {toast.type === "success" ? "✓ " : toast.type === "error" ? "⚠ " : "ℹ "}
             {toast.message}
           </div>
         ))}

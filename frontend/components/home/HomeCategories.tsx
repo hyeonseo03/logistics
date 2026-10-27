@@ -6,7 +6,14 @@ import CategoryIcon, { getCategoryStyle } from "@/components/product/CategoryIco
 import { getCategories } from "@/lib/api";
 import type { Category } from "@/types/product";
 
-// 홈: 카테고리 바로가기 4개 (누르면 그 카테고리를 골라 둔 상품 목록으로)
+// 휴대폰: 가로 스크롤 한 줄 (snap: 손을 떼면 칸에 맞춰 멈춘다) / PC: 6칸 그리드
+const listClass =
+  "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0";
+// 휴대폰에서는 칸 너비를 고정해서 다음 칸이 살짝 보이게 한다 (밀어서 더 볼 수 있다는 힌트)
+const itemSizeClass = "h-24 w-24 shrink-0 snap-start sm:h-28 sm:w-auto";
+
+// 홈: 카테고리 바로가기 (누르면 그 카테고리를 골라 둔 상품 목록으로)
+// 카테고리가 11개라서 휴대폰에서는 가로로 밀어 보는 한 줄, PC(sm 이상)에서는 6칸 그리드 2줄로 보여준다
 export default function HomeCategories() {
   const [categories, setCategories] = useState<Category[] | null>(null);
 
@@ -19,9 +26,9 @@ export default function HomeCategories() {
   if (categories === null) {
     // 불러오는 동안 같은 크기의 빈 카드를 보여준다 (화면이 덜컹거리지 않게)
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-28 animate-pulse rounded-xl bg-gray-100" />
+      <div className={listClass}>
+        {Array.from({ length: 6 }, (_, n) => (
+          <div key={n} className={`${itemSizeClass} animate-pulse rounded-xl bg-gray-100`} />
         ))}
       </div>
     );
@@ -36,17 +43,17 @@ export default function HomeCategories() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+    <div className={listClass}>
       {categories.map((category) => {
         const style = getCategoryStyle(category.name);
         return (
           <Link
             key={category.id}
             href={`/products?categoryId=${category.id}`}
-            className={`group flex h-28 flex-col items-center justify-center gap-2 rounded-xl ${style.background} ${style.color} transition hover:-translate-y-0.5 hover:shadow-md`}
+            className={`group flex ${itemSizeClass} flex-col items-center justify-center gap-2 rounded-xl px-1 ${style.background} ${style.color} transition hover:-translate-y-0.5 hover:shadow-md`}
           >
-            <CategoryIcon categoryName={category.name} className="h-10 w-10 transition group-hover:scale-110" />
-            <span className="font-semibold">{category.name}</span>
+            <CategoryIcon categoryName={category.name} className="h-9 w-9 transition group-hover:scale-110 sm:h-10 sm:w-10" />
+            <span className="whitespace-nowrap text-sm font-semibold">{category.name}</span>
           </Link>
         );
       })}

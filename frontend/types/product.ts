@@ -13,6 +13,7 @@ export interface Product {
   price: number; // 원 단위
   optionName: string | null; // 옵션 (예: "화이트 / L"). 지금은 상품마다 옵션 1개로 단순화, 없으면 null
   imageUrl: string | null; // 아직 이미지가 없으면 null
+  imageKeyword?: string | null; // 사진 자동 검색어 (영어 권장, 예: "hair dryer"). 없으면 상품 이름으로 찾는다
   createdAt: string;
 }
 
@@ -78,4 +79,20 @@ export interface ProductRequest {
   price: number;
   optionName: string | null;
   imageUrl: string | null; // 사진은 이미지 업로드 API 로 올리고, 수정할 때는 기존 값을 그대로 보낸다
+  imageKeyword?: string | null; // 사진 검색어 (선택, 100자 이하). 등록할 때 사진이 없으면 이 말로 사진을 자동으로 찾는다
+}
+
+// 관리자: Pixabay 사진 후보 한 장 (GET /api/admin/products/{id}/image-candidates)
+// previewUrl 은 고르기 전에 보는 미리보기 주소. 고르면 백엔드가 사진을 내려받아 우리 서버 주소(/uploads/...)로 저장한다
+export interface ImageCandidate {
+  pixabayId: number;
+  previewUrl: string;
+  pageUrl: string; // 출처 (Pixabay 사진 페이지)
+  author: string; // 사진을 올린 사람
+}
+
+// 관리자: 사진 없는 상품 자동 채우기 결과 (POST /api/admin/products/images/auto-fill)
+export interface ImageAutoFillResult {
+  filled: number; // 사진을 넣은 상품 수
+  failed: number; // 못 찾은 상품 수
 }

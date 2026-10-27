@@ -97,8 +97,9 @@ export default function ProductBrowser({ initialCategoryId }: { initialCategoryI
       </form>
 
       {/* 카테고리 필터 + 정렬 */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
+      {/* 카테고리가 11개라서 한 줄로 두고 가로로 밀어서 본다 (min-w-0: 줄이 화면 밖으로 넘치지 않게) */}
+      <div className="mt-4 flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
           <FilterButton label="전체" active={categoryId === undefined} onClick={() => handleCategory(undefined)} />
           {categories.map((category) => (
             <FilterButton
@@ -113,7 +114,8 @@ export default function ProductBrowser({ initialCategoryId }: { initialCategoryI
         <select
           value={sort}
           onChange={(e) => handleSort(e.target.value as ProductSort)}
-          className="rounded border px-3 py-2"
+          className="shrink-0 rounded border px-3 py-2"
+          aria-label="정렬"
         >
           {sortOptions.map((option) => (
             <option key={option.value} value={option.value}>

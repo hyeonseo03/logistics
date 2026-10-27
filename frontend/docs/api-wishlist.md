@@ -209,3 +209,25 @@
 
 - 요청 body (`AddressRequest`): `{ "label": "집", "receiverName": "정현서", "receiverPhone": "010-1234-5678", "address": "...", "isDefault": false }`
 - 기본 배송지는 주문서 자동 채우기, 출고 센터·도착일 계산에 사용된다
+
+## 관리자 상품 사진 자동 검색 (Pixabay)
+
+### 화면에 보여주는 것
+- 상품 등록: "사진 검색어 (선택, 영어 추천)" 칸. 사진을 안 고르고 등록하면 백엔드가 사진을 자동으로 넣고, 응답의 `imageUrl` 로 "사진을 자동으로 찾았어요" / "사진을 못 찾아 기본 그림을 넣었어요" 알림
+- 상품 수정: "사진 자동으로 찾기" — 검색어 입력 → 후보 3장(정사각형, 휴대폰에서도 3칸) → 하나 골라 [이 사진으로 바꾸기]. 각 후보 아래 `by {author} · Pixabay` (출처 링크)
+- 상품 목록: [사진 없는 상품 자동 채우기] 버튼 → "N개 채움, M개 실패", 카테고리 필터 + 이름 검색
+- 쇼핑몰 푸터: "상품 사진 일부: Pixabay"
+
+### 규칙
+- 브라우저는 Pixabay 를 직접 부르지 않는다. Pixabay 키는 백엔드 환경변수에만 있다 (`NEXT_PUBLIC_` 환경변수로 만들지 않는다)
+- 프론트는 사진 주소가 아니라 `pixabayId` 만 보낸다. 백엔드가 사진을 내려받아 `/uploads/products/...` 로 저장한다
+
+### API
+| 메서드 | 주소 | 설명 |
+|---|---|---|
+| `GET` | `/api/admin/products/{id}/image-candidates?keyword=` | 후보 3장 `ImageCandidate[]` (못 찾으면 `[]`) |
+| `POST` | `/api/admin/products/{id}/image/pixabay` | `{ "pixabayId": 123 }` → 사진이 바뀐 `ProductResponse` |
+| `POST` | `/api/admin/products/images/auto-fill` | `{ "filled": 30, "failed": 2 }` |
+
+- 503 `IMAGE_SEARCH_UNAVAILABLE` → "사진 검색이 설정되지 않았어요. (관리자: PIXABAY_API_KEY 확인)"
+- 502 `IMAGE_DOWNLOAD_FAILED` → "사진을 내려받지 못했어요. 다른 사진을 골라 주세요."
