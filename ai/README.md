@@ -31,6 +31,10 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+> **`ImportError: DLL load failed ... 애플리케이션 제어 정책에서 이 파일을 차단했습니다`** 가 나오면
+> Windows 11 "스마트 앱 컨트롤"이 아직 평판이 없는 최신 패키지 파일을 막은 것이다. 가상환경 안에서 검증된 버전으로 바꾸면 된다:
+> `pip install "pandas==2.2.3" "sqlalchemy==2.0.36"`
+
 ## 실행
 예측만 할 때는 DACON 데이터가 필요 없다 (`models/*.pt` 사용). DB 는 `backend/.env` 와 같은 `DB_PASSWORD` 를 환경변수로 넣는다 (또는 `--db-url`, `FORECAST_DB_URL`).
 ```bash

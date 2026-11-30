@@ -54,7 +54,7 @@ def day_features(dates):
 
 
 def load_models():
-    cfg = json.loads((ROOT / "models" / "model_config.json").read_text())
+    cfg = json.loads((ROOT / "models" / "model_config.json").read_text(encoding="utf-8"))  # 한국어 윈도우 기본(cp949)으로 읽으면 한글에서 깨진다
     dl = E.DLinear(cfg["models"]["dlinear"]["days"]); dl.load_state_dict(torch.load(ROOT / "models" / "dlinear.pt")); dl.eval()
     at = E.RNNModel(5, "attn", 64, 2); at.load_state_dict(torch.load(ROOT / "models" / "attention.pt")); at.eval()
     return dl, at, cfg
