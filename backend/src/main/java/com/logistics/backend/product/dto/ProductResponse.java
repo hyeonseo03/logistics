@@ -11,7 +11,9 @@ public record ProductResponse(
         String categoryName,
         String name,
         String description,
-        int price,
+        int price,        // 정가
+        int discountRate, // 할인율 % (0 = 할인 없음)
+        int salePrice,    // 실제 판매가 (할인 없으면 정가와 같다)
         String optionName,
         String imageUrl,
         String imageKeyword, // 사진 자동 검색어 (없으면 null)
@@ -27,6 +29,8 @@ public record ProductResponse(
                 product.getName(),
                 product.getDescription(),
                 product.getPrice(),
+                product.getDiscountRate(),
+                product.getSalePrice(),
                 product.getOptionName(),
                 product.getImageUrl(),
                 product.getImageKeyword(),

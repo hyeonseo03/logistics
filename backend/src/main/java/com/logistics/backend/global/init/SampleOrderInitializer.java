@@ -21,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +28,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 // 샘플 주문·배송 데이터. orders 테이블이 비어 있을 때만 한 번 넣는다 (관리자 대시보드·배송 목록 확인용)
 //
@@ -63,30 +64,36 @@ public class SampleOrderInitializer implements CommandLineRunner {
             return;
         }
 
-        List<Product> products = productRepository.findAll(Sort.by("id"));
-        if (products.size() < 12) {
+        // 샘플 상품은 이름으로 찾는다 (DataInitializer 가 만든 상품. 하나라도 없으면 샘플 주문을 만들지 않는다)
+        Optional<Product> tangerine = productRepository.findFirstByName("제주 감귤 3kg");       // 부산
+        Optional<Product> rice = productRepository.findFirstByName("유기농 현미 10kg");          // 경기·부산
+        Optional<Product> coldBrew = productRepository.findFirstByName("콜드브루 원액 1L");      // 서울
+        Optional<Product> tissue = productRepository.findFirstByName("3겹 롤화장지 30롤");        // 경기·부산
+        Optional<Product> tumbler = productRepository.findFirstByName("스테인리스 텀블러 500ml"); // 서울·부산
+        Optional<Product> tshirt = productRepository.findFirstByName("기본 반팔 티셔츠");         // 부산
+        if (Stream.of(tangerine, rice, coldBrew, tissue, tumbler, tshirt).anyMatch(Optional::isEmpty)) {
             log.warn("샘플 상품이 없어 샘플 주문을 만들지 않았습니다.");
             return;
         }
-        Product tangerine = products.get(0);  // 제주 감귤 (부산)
-        Product rice = products.get(1);       // 유기농 현미 (경기·부산)
-        Product coldBrew = products.get(2);   // 콜드브루 (서울)
-        Product tissue = products.get(4);     // 롤화장지 (경기·부산)
-        Product tumbler = products.get(6);    // 텀블러 (서울·부산)
-        Product tshirt = products.get(10);    // 반팔 티셔츠 (부산)
+        Product tangerineP = tangerine.get();
+        Product riceP = rice.get();
+        Product coldBrewP = coldBrew.get();
+        Product tissueP = tissue.get();
+        Product tumblerP = tumbler.get();
+        Product tshirtP = tshirt.get();
 
         User seoul = sampleCustomer("sample1@logistics.local", "김민지", "010-1234-5678", "서울시 강남구 테헤란로 123");
         User busan = sampleCustomer("sample2@logistics.local", "이준호", "010-2345-6789", "부산시 해운대구 센텀로 45");
 
         List<Sample> samples = List.of(
-                new Sample(seoul, Map.of(tissue, 2, coldBrew, 1), 6, 10, OrderStatus.DELIVERED),
-                new Sample(seoul, Map.of(rice, 1), 5, 9, OrderStatus.RETURNING),   // 배송완료 후 회수 요청
-                new Sample(seoul, Map.of(rice, 1), 4, 14, OrderStatus.RETURNED),   // 회수 완료 (재고 복구·환불)
-                new Sample(busan, Map.of(coldBrew, 1), 3, 11, OrderStatus.CANCELED),
-                new Sample(busan, Map.of(tangerine, 1), 2, 9, OrderStatus.IN_TRANSIT),
-                new Sample(busan, Map.of(tshirt, 2), 1, 20, OrderStatus.SHIPPED),
-                new Sample(seoul, Map.of(tumbler, 1), 0, -3, OrderStatus.PACKING),  // 오늘, 3시간 전
-                new Sample(seoul, Map.of(tissue, 1), 0, -1, OrderStatus.ORDERED)    // 오늘, 1시간 전
+                new Sample(seoul, Map.of(tissueP, 2, coldBrewP, 1), 6, 10, OrderStatus.DELIVERED),
+                new Sample(seoul, Map.of(riceP, 1), 5, 9, OrderStatus.RETURNING),   // 배송완료 후 회수 요청
+                new Sample(seoul, Map.of(riceP, 1), 4, 14, OrderStatus.RETURNED),   // 회수 완료 (재고 복구·환불)
+                new Sample(busan, Map.of(coldBrewP, 1), 3, 11, OrderStatus.CANCELED),
+                new Sample(busan, Map.of(tangerineP, 1), 2, 9, OrderStatus.IN_TRANSIT),
+                new Sample(busan, Map.of(tshirtP, 2), 1, 20, OrderStatus.SHIPPED),
+                new Sample(seoul, Map.of(tumblerP, 1), 0, -3, OrderStatus.PACKING),  // 오늘, 3시간 전
+                new Sample(seoul, Map.of(tissueP, 1), 0, -1, OrderStatus.ORDERED)    // 오늘, 1시간 전
         );
 
         int created = 0;

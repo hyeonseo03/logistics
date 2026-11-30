@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -64,7 +65,7 @@ public class ProductImageSearchService {
         Product product = findProduct(productId);
 
         String query = (keyword != null && !keyword.isBlank()) ? keyword : keywordOf(product);
-        return search(query).stream()
+        return rankByFocusWord(search(query), query).stream()
                 .limit(CANDIDATE_COUNT)
                 .map(ImageCandidateResponse::from)
                 .toList();
@@ -99,7 +100,8 @@ public class ProductImageSearchService {
             if (!isEnabled() || product.isEmpty() || product.get().getImageUrl() != null) {
                 return false;
             }
-            List<PixabayImage> results = search(keywordOf(product.get()));
+            String query = keywordOf(product.get());
+            List<PixabayImage> results = rankByFocusWord(search(query), query);
             if (results.isEmpty()) {
                 return false;
             }
@@ -152,6 +154,26 @@ public class ProductImageSearchService {
             searchCache.put(query, results);
         }
         return results;
+    }
+
+    // 검색어의 첫 단어 = 사진에 꼭 보여야 하는 물건 (예: "kibble dog food" → kibble)
+    // Pixabay 는 "dog food" 로 찾으면 사료보다 강아지 사진을 먼저 주는 경우가 많다.
+    // 그래서 태그에 첫 단어가 들어 있는 사진을 앞으로 보낸다 (나머지 순서는 Pixabay 순서 그대로)
+    static List<PixabayImage> rankByFocusWord(List<PixabayImage> results, String keyword) {
+        String[] words = keyword.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        String focus = words[0];
+        List<PixabayImage> matched = new ArrayList<>();
+        List<PixabayImage> others = new ArrayList<>();
+        for (PixabayImage image : results) {
+            String tags = (image.tags() == null) ? "" : image.tags().toLowerCase(Locale.ROOT);
+            if (!focus.isEmpty() && tags.contains(focus)) {
+                matched.add(image);
+            } else {
+                others.add(image);
+            }
+        }
+        matched.addAll(others);
+        return matched;
     }
 
     // Pixabay 주소인지 확인한 다음에만 내려받는다 (다른 주소면 요청하지 않는다)

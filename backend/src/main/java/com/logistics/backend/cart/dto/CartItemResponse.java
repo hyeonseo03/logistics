@@ -27,9 +27,9 @@ public record CartItemResponse(
                 product.getOptionName(),
                 product.getImageUrl(),
                 product.getCategory().getName(),
-                product.getPrice(),
+                product.getSalePrice(), // 할인이 있으면 할인된 가격으로 담긴다
                 item.getQuantity(),
-                product.getPrice() * item.getQuantity(),
+                product.getSalePrice() * item.getQuantity(),
                 totalStock,
                 totalStock <= 0
         );

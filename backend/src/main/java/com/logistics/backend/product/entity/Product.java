@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDateTime;
 
@@ -37,7 +38,11 @@ public class Product {
     private String description;
 
     @Column(nullable = false)
-    private int price; // 가격
+    private int price; // 정가
+
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private int discountRate; // 할인율 % (0 = 할인 없음, 최대 90). 판매가 = 정가에서 할인율만큼 뺀 값
 
     private String optionName; // 옵션이 없으면 null
 
@@ -64,6 +69,20 @@ public class Product {
         this.imageUrl = imageUrl;
         this.imageKeyword = imageKeyword;
         this.createdAt = createdAt;
+    }
+
+    // 실제로 받는 가격: 정가 × (100 - 할인율)% 를 10원 단위로 내림 (예: 19,900원 20% → 15,920원 → 15,920원)
+    public int getSalePrice() {
+        int discounted = price * (100 - discountRate) / 100;
+        return discounted / 10 * 10;
+    }
+
+    // 할인율 바꾸기 (0~90%). 관리자 상품 등록·수정, 샘플 데이터에서 쓴다
+    public void changeDiscountRate(int discountRate) {
+        if (discountRate < 0 || discountRate > 90) {
+            throw new IllegalArgumentException("할인율은 0~90% 사이여야 합니다.");
+        }
+        this.discountRate = discountRate;
     }
 
     // 관리자 이미지 업로드

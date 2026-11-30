@@ -84,7 +84,8 @@ public class OrderService {
             Product product = cartItem.getProduct();
             // 동시에 여러 주문이 와도 초과 판매가 없도록 "조건부 UPDATE" 로 예약한다 (InventoryRepository.reserve)
             Warehouse warehouse = inventoryService.reserve(product, cartItem.getQuantity(), destination);
-            order.addItem(new OrderItem(order, product, warehouse, cartItem.getQuantity(), product.getPrice()));
+            // 주문 당시 판매가(할인 적용)를 저장한다 → 나중에 가격·할인이 바뀌어도 주문 금액은 그대로
+            order.addItem(new OrderItem(order, product, warehouse, cartItem.getQuantity(), product.getSalePrice()));
         }
         order.applyShippingFee(ShippingFeePolicy.calculate(order.getProductTotal()));
         orderRepository.save(order); // 주문 상품도 cascade 로 함께 저장된다
