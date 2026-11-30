@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import DailyOrdersChart from "@/components/admin/DailyOrdersChart";
 import SummaryCard from "@/components/admin/SummaryCard";
-import { getDashboardSummary } from "@/lib/api";
+import { getDashboardSummary, getForecasts } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { orderStatusColor, orderStatusLabel, orderStatuses } from "@/lib/labels";
 import { getAvailableQuantity } from "@/lib/stock";
@@ -13,11 +13,16 @@ import type { DashboardSummary } from "@/types/admin";
 export default function AdminDashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState("");
+  // AI 수요 예측의 "위험" 상품 수 (예측을 못 불러와도 대시보드는 그대로 보여준다 → null 이면 카드 숨김)
+  const [dangerCount, setDangerCount] = useState<number | null>(null);
 
   useEffect(() => {
     getDashboardSummary()
       .then(setSummary)
       .catch((err) => setError(err instanceof Error ? err.message : "대시보드를 불러오지 못했습니다."));
+    getForecasts()
+      .then((result) => setDangerCount(result.items.filter((item) => item.status === "DANGER").length))
+      .catch(() => setDangerCount(null));
   }, []);
 
   if (error) {
@@ -40,12 +45,18 @@ export default function AdminDashboardPage() {
       <h1 className="text-2xl font-bold">관리자 대시보드</h1>
 
       {/* 요약 카드 */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <SummaryCard label="오늘 주문" value={summary.todayOrderCount} unit="건" />
         <SummaryCard label="오늘 매출" value={summary.todaySales} unit="원" format />
         <SummaryCard label="배송중" value={summary.shippingCount} unit="건" />
         <SummaryCard label="품절 임박 재고" value={summary.lowStockCount} unit="건" warning />
         <SummaryCard label="지연 배송" value={summary.delayedCount} unit="건" warning />
+        {/* AI 수요 예측: 7일 안에 품절될 것 같은 상품 수. 누르면 수요 예측 화면으로 */}
+        {dangerCount !== null && (
+          <Link href="/admin/forecast" className="block rounded-lg hover:ring-2 hover:ring-blue-300">
+            <SummaryCard label="품절 위험 상품 (AI 예측)" value={dangerCount} unit="개" warning />
+          </Link>
+        )}
       </div>
 
       {/* 상태별 주문 수 */}

@@ -11,6 +11,7 @@ const menus = [
   { href: "/admin/orders", label: "주문 관리" },
   { href: "/admin/products", label: "상품 관리" },
   { href: "/admin/inventory", label: "재고 관리" },
+  { href: "/admin/forecast", label: "수요 예측" },
   { href: "/admin/shipments", label: "배송 관리" },
   { href: "/admin/users", label: "회원 관리" },
   { href: "/admin/analytics", label: "통계 분석" },

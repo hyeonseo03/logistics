@@ -1,6 +1,7 @@
 // 상태값(enum 문자열)을 화면에 보여줄 한국어·색으로 바꾸는 표
 
 import type { ClaimType } from "@/types/claim";
+import type { ForecastStatus } from "@/types/forecast";
 import type { OrderStatus } from "@/types/order";
 import type { StockStatus } from "@/types/product";
 import type { ShipmentStatus } from "@/types/shipment";
@@ -74,4 +75,19 @@ export const adminNextStep: Partial<Record<OrderStatus, { status: OrderStatus; l
   SHIPPED: { status: "IN_TRANSIT", label: "배송 시작" },
   IN_TRANSIT: { status: "DELIVERED", label: "배송 완료" },
   RETURNING: { status: "RETURNED", label: "회수 완료" },
+};
+
+// AI 수요 예측 상태 (위험 빨강 / 주의 노랑 / 여유 초록)
+export const forecastStatuses: ForecastStatus[] = ["DANGER", "WARNING", "SAFE"];
+
+export const forecastStatusLabel: Record<ForecastStatus, string> = {
+  DANGER: "위험",
+  WARNING: "주의",
+  SAFE: "여유",
+};
+
+export const forecastStatusColor: Record<ForecastStatus, string> = {
+  DANGER: "bg-red-100 text-red-700",
+  WARNING: "bg-yellow-100 text-yellow-800",
+  SAFE: "bg-green-100 text-green-700",
 };

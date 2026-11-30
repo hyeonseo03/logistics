@@ -12,6 +12,7 @@ import type {
   Page,
 } from "@/types/admin";
 import type { AiChatRequest, AiChatResponse } from "@/types/ai";
+import type { ForecastDetail, ForecastList, ForecastRunResult } from "@/types/forecast";
 import type { Cart } from "@/types/cart";
 import type { Claim, ClaimType } from "@/types/claim";
 import type { CancelOrderResponse, CreateOrderRequest, Order, OrderStatus } from "@/types/order";
@@ -589,4 +590,21 @@ export async function getInventoryTable(): Promise<InventoryTable> {
   });
 
   return { warehouses: warehouseList, rows, lowStockThreshold: LOW_STOCK_THRESHOLD };
+}
+
+// ───────── 관리자: AI 수요 예측 (docs/AI_FORECAST.md) ─────────
+
+// GET /api/admin/forecasts : 가장 최근 예측의 상품별 요약 (위험 → 주의 → 여유). 예측이 없으면 items = []
+export async function getForecasts(): Promise<ForecastList> {
+  return get<ForecastList>("/api/admin/forecasts");
+}
+
+// GET /api/admin/forecasts/{productId} : 14일 예측 + 최근 28일 실제 판매 (그래프용)
+export async function getForecastDetail(productId: number): Promise<ForecastDetail> {
+  return get<ForecastDetail>(`/api/admin/forecasts/${productId}`);
+}
+
+// POST /api/admin/forecasts/run : 서버에서 Python 예측을 바로 실행 (최대 3분 걸릴 수 있다)
+export async function runForecast(): Promise<ForecastRunResult> {
+  return post<ForecastRunResult>("/api/admin/forecasts/run");
 }

@@ -231,3 +231,27 @@
 
 - 503 `IMAGE_SEARCH_UNAVAILABLE` → "사진 검색이 설정되지 않았어요. (관리자: PIXABAY_API_KEY 확인)"
 - 502 `IMAGE_DOWNLOAD_FAILED` → "사진을 내려받지 못했어요. 다른 사진을 골라 주세요."
+
+## 관리자 수요 예측 (`/admin/forecast`)
+
+AI(DLinear + Attention 앙상블)가 상품별로 앞으로 14일 판매량을 예측한 결과를 재고와 합쳐 보여준다. 자세한 설계는 [`../../docs/AI_FORECAST.md`](../../docs/AI_FORECAST.md)
+
+### 화면에 보여주는 것
+- 위: 기준일 · 모델 이름, 요약 카드 3개(위험 / 주의 / 여유 상품 수), [예측 다시 실행] 버튼 (실행 중엔 비활성 + 토스트, 최대 3분)
+- 상태 필터: 전체 / 위험 / 주의 / 여유 (`FilterButton`)
+- 표: 상품(사진·이름), 판매 가능 재고, 7일 예상, 14일 예상(소수 첫째 자리), 품절 예상일(`D-3 (12/6)`, 없으면 "14일 이상 여유"), 보충 추천(정수), 상태 배지(빨강/노랑/초록)
+- 행을 누르면 아래에 그래프: 최근 28일 실제 판매(회색) + 앞으로 14일 예측(파란색), 사이에 "오늘" 빨간 세로선 (`components/admin/ForecastChart.tsx`, 라이브러리 없이 div 막대)
+- 예측이 없으면 "아직 예측 결과가 없습니다. '예측 다시 실행'을 눌러 주세요"
+- 관리자 대시보드: "품절 위험 상품 (AI 예측) N개" 카드 → 누르면 `/admin/forecast`
+
+### 타입 (`types/forecast.ts`)
+- `ForecastStatus = "DANGER" | "WARNING" | "SAFE"` (위험: 7일 안 품절 / 주의: 14일 안 품절 / 여유)
+- `ForecastSummary`: `productId, productName, imageUrl, availableStock, forecast7Days, forecast14Days, stockoutDate, daysUntilStockout, reorderQuantity, status`
+- `ForecastDetail`: 요약 + `baseDate, modelName, daily[{date, predictedQuantity}], recentSales[{date, quantity}]`
+
+### API (`lib/api.ts`)
+| 함수 | 메서드 · 주소 | 설명 |
+|---|---|---|
+| `getForecasts()` | `GET /api/admin/forecasts` | `{ baseDate, modelName, items }`. 위험 → 주의 → 여유 순. 예측이 없으면 `baseDate: null, items: []` |
+| `getForecastDetail(productId)` | `GET /api/admin/forecasts/{productId}` | 요약 + 14일 예측 + 최근 28일 실제 판매(없는 날 0). 상품이 없으면 404 |
+| `runForecast()` | `POST /api/admin/forecasts/run` | 서버에서 Python 예측 실행 → `{ baseDate, rows }`. 실패하면 500 `FORECAST_RUN_FAILED` |
