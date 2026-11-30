@@ -40,6 +40,8 @@ app:
     password: ${ADMIN_PASSWORD:}
   sample-data:
     enabled: true                # orders 가 비어 있으면 샘플 주문·배송 데이터를 넣는다
+  demo-history:
+    file:                        # 시연용 과거 판매 CSV (ai/src/make_shop_history.py 결과). 값을 주면 최근 90일 주문을 한 번 만든다
   upload:
     dir: uploads                 # 상품 이미지 저장 폴더 (backend/uploads, git 에 올리지 않는다). /uploads/** 주소로 제공
   pixabay:

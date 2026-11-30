@@ -15,6 +15,7 @@ ai/
 ├─ results/             실험 결과 요약 (json · csv)
 └─ src/
    ├─ predict_daily.py  매일 예측: 주문 기록 → 14일 예측 → DB 저장
+   ├─ make_shop_history.py  시연용: DACON 판매 패턴 → 쇼핑몰 규모 과거 판매 CSV (백엔드가 과거 주문으로 만든다)
    ├─ train_final.py    최종 모델 학습 (models/ 에 저장)
    ├─ preprocess.py     DACON 데이터 전처리
    ├─ experiment.py     모델 코드 (DLinear, LSTM/GRU/Attention) · 실험 실행
@@ -37,8 +38,10 @@ pip install -r requirements.txt
 ## 실행
 예측만 할 때는 DACON 데이터가 필요 없다 (`models/*.pt` 사용). DB 는 `backend/.env` 와 같은 `DB_PASSWORD` 를 환경변수로 넣는다 (또는 `--db-url`, `FORECAST_DB_URL`).
 ```bash
-python src/predict_daily.py --dry-run --demo   # 저장 없이 결과만 확인 (시연 패턴 사용)
+python src/make_shop_history.py --train "DACON train.csv 경로"   # 시연용 과거 판매 CSV → data/processed/shop_history.csv
+python src/predict_daily.py --dry-run          # 저장 없이 결과만 확인
 python src/predict_daily.py                    # DB 에 저장
+python src/predict_daily.py --demo             # 주문 기록이 부족한 상품에 대회 패턴을 원래 규모로 빌려 씀
 python src/predict_daily.py --csv sales.csv --out-csv forecast.csv   # DB 없이 CSV 로
 ```
 재학습 (DACON 데이터를 `data/raw/` 에 넣은 뒤):

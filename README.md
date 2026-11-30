@@ -99,11 +99,12 @@ cd ai
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python src/make_shop_history.py --train "DACON train.csv 경로"   # (처음 한 번) 시연용 과거 판매 기록
 $env:DB_PASSWORD = "backend/.env 의 값"
-python src/predict_daily.py --demo     # 상품 × 14일 예측을 demand_forecasts 에 저장
+python src/predict_daily.py            # 상품 × 14일 예측을 demand_forecasts 에 저장
 ```
-그 뒤 관리자 화면 `/admin/forecast` 에서 확인한다. 화면의 [예측 다시 실행] 버튼을 쓰려면 백엔드 실행 인자에
-`--app.forecast.python=../ai/.venv/Scripts/python.exe --app.forecast.demo=true` 를 넣는다 (매일 새벽 자동 실행은 `--app.forecast.scheduler.enabled=true`).
+- 과거 판매 기록은 백엔드를 `--app.demo-history.file=../ai/data/processed/shop_history.csv` 인자로 한 번 실행하면 최근 90일 주문(배송완료)으로 들어간다 (DACON 판매 패턴을 쇼핑몰 규모로 줄인 것, 지금 재고는 그대로)
+- 그 뒤 관리자 화면 `/admin/forecast` 에서 확인한다. 화면의 [예측 다시 실행] 버튼을 쓰려면 백엔드 실행 인자에 `--app.forecast.python=../ai/.venv/Scripts/python.exe` 를 넣는다 (매일 새벽 자동 실행은 `--app.forecast.scheduler.enabled=true`).
 자세한 내용은 [`ai/README.md`](ai/README.md).
 
 ### 5. 테스트

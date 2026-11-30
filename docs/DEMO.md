@@ -37,7 +37,8 @@
 ## AI 수요 예측 시연
 
 > 상품별로 앞으로 14일 판매량을 AI 가 예측 → 재고와 비교해 **품절 예상일 · 보충 추천 수량**을 보여준다 ([`AI_FORECAST.md`](AI_FORECAST.md))
-> 쇼핑몰 주문 기록만으로는 판매 패턴이 부족해서, 시연 때는 `--demo`(대회 데이터의 판매 패턴을 빌려 씀)로 예측을 만든다
+> 쇼핑몰에는 주문 기록이 거의 없어서, 시연 전에 **최근 90일치 과거 주문**을 만들어 둔다.
+> 판매 패턴은 DACON 대회 데이터(`train.csv`)에서 빌려 오고 수량은 쇼핑몰 규모(상품당 하루 0.3~2.5개)로 줄인다. 대회 데이터는 git 에 올리지 않는다
 
 준비 (처음 한 번)
 ```powershell
@@ -45,20 +46,28 @@ cd ai
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+# DACON train.csv → 쇼핑몰 규모 판매 기록 (ai/data/processed/shop_history.csv, git 제외)
+python src/make_shop_history.py --train "DACON train.csv 경로"
+```
+백엔드를 한 번 이렇게 실행하면 과거 주문(배송완료, 약 1,500건)이 만들어진다. 이미 만들었으면 건너뛰고, 지금 재고 숫자는 바뀌지 않는다
+```powershell
+cd backend
+.\gradlew.bat bootRun --args="--app.demo-history.file=../ai/data/processed/shop_history.csv"
 ```
 
 | # | 화면 / 명령 | 할 일 | 확인할 것 |
 |---|---|---|---|
 | 1 | 터미널 `backend` | 백엔드 실행 (`gradlew.bat bootRun`) | 서버가 켜지며 `demand_forecasts` 테이블이 만들어진다 |
-| 2 | 터미널 `ai` (가상환경 켠 상태) | `$env:DB_PASSWORD = "backend/.env 의 값"` → `python src/predict_daily.py --demo` | 상품별 14일 예상 판매 합계가 출력되고 마지막 줄 "demand_forecasts 에 N행 저장" |
-| 3 | `/login` (관리자 계정) | 관리자 로그인 → `/admin` 대시보드 | **"품절 위험 상품 (AI 예측) N개"** 카드 → 누르면 수요 예측 화면 |
-| 4 | `/admin/forecast` (메뉴 [수요 예측]) | 기준일 · 모델 이름(`dlinear+attention(demo)`), 위험 / 주의 / 여유 카드, 상태 필터 확인 | 표가 위험 → 주의 → 여유 순, 품절 예상일 `D-3 (12/6)`, 보충 추천 수량 |
+| 2 | 터미널 `ai` (가상환경 켠 상태) | `$env:DB_PASSWORD = "backend/.env 의 값"` → `python src/predict_daily.py` | 상품별 14일 예상 판매 합계가 출력되고 마지막 줄 "demand_forecasts 에 N행 저장" |
+| 3 | `/login` (관리자 계정) | 관리자 로그인 → `/admin` 대시보드 | **"품절 위험 상품 (AI 예측) N개"** 카드 → 누르면 수요 예측 화면. 통계 화면에도 최근 판매가 보인다 |
+| 4 | `/admin/forecast` (메뉴 [수요 예측]) | 기준일 · 모델 이름(`dlinear+attention`), 위험 / 주의 / 여유 카드, 상태 필터 확인 | 표가 위험 → 주의 → 여유 순, 품절 예상일 `D-3 (12/6)`, 보충 추천 수량 |
 | 5 | `/admin/forecast` | **위험(빨강)** 상품 한 줄 클릭 | 아래 그래프: 최근 28일 실제 판매(회색) + 앞으로 14일 예측(파랑), 사이에 빨간 "오늘" 선. 막대에 마우스를 올리면 숫자 |
 | 6 | `/admin/inventory` | 그 상품의 물류센터 칸 [조정] → 표의 **보충 추천 수량 이상** 늘려서 저장 | 판매 가능 재고 증가 |
 | 7 | `/admin/forecast` 새로고침 | 같은 상품 찾기 (필터 [전체]) | 상태가 **위험 → 여유**(또는 주의)로 바뀌고 보충 추천이 0 (`-`). 예측은 그대로, 재고만 바뀌어도 매번 다시 계산된다 |
 
 추가로 보여주면 좋은 것
-- [예측 다시 실행] 버튼: 서버가 Python 을 직접 실행 (최대 3분). `backend/src/main/resources/application.yml` 의 `app.forecast.python` 을 `../ai/.venv/Scripts/python.exe`, 시연 데이터면 `app.forecast.demo: true` 로 바꿔야 한다
+- [예측 다시 실행] 버튼: 서버가 Python 을 직접 실행 (최대 3분). 백엔드 실행 인자에 `--app.forecast.python=../ai/.venv/Scripts/python.exe` 를 넣어야 한다
+- 과거 주문 없이 해 보려면 `python src/predict_daily.py --demo` (기록이 부족한 상품에 대회 패턴을 원래 규모 그대로 빌려 써서 숫자가 크게 나온다)
 - 매일 새벽 3시 자동 실행: `app.forecast.scheduler.enabled: true`
 - 예측을 한 번도 안 돌렸으면 "아직 예측 결과가 없습니다" 안내 (에러 아님)
 
