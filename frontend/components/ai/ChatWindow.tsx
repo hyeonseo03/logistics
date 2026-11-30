@@ -83,7 +83,10 @@ export default function ChatWindow() {
                     <Link href={`/products/${product.id}`} className="text-blue-700 underline">
                       {product.name}
                     </Link>{" "}
-                    <span className="text-sm text-gray-600">{formatPrice(product.price)}</span>
+                    <span className="text-sm text-gray-600">
+                      {product.discountRate > 0 && <b className="mr-1 text-red-500">{product.discountRate}%</b>}
+                      {formatPrice(product.salePrice)}
+                    </span>
                   </li>
                 ))}
               </ul>

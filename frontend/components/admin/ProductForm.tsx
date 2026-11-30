@@ -29,6 +29,7 @@ export default function ProductForm({
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
   const [price, setPrice] = useState(String(initial.price));
+  const [discountRate, setDiscountRate] = useState(String(initial.discountRate));
   const [optionName, setOptionName] = useState(initial.optionName ?? "");
   const [imageKeyword, setImageKeyword] = useState(initial.imageKeyword ?? "");
   const [imageFile, setImageFile] = useState<File | null>(null); // 새로 고른 사진
@@ -46,6 +47,9 @@ export default function ProductForm({
     if (name.trim().length > 100) return setError("상품 이름은 100자 이하로 입력해 주세요.");
     if (!description.trim()) return setError("상품 설명을 입력해 주세요.");
     if (!Number.isInteger(priceNumber) || priceNumber < 0) return setError("가격은 0 이상의 정수로 입력해 주세요.");
+    const discountNumber = Number(discountRate || 0);
+    if (!Number.isInteger(discountNumber) || discountNumber < 0 || discountNumber > 90)
+      return setError("할인율은 0~90 사이의 정수로 입력해 주세요.");
     if (imageKeyword.trim().length > 100) return setError("사진 검색어는 100자 이하로 입력해 주세요.");
 
     setSaving(true);
@@ -57,6 +61,7 @@ export default function ProductForm({
           name: name.trim(),
           description: description.trim(),
           price: priceNumber,
+          discountRate: discountNumber,
           optionName: optionName.trim() || null,
           imageUrl: initial.imageUrl, // 사진은 이미지 업로드 API 로만 바꾼다 (수정할 때 기존 사진 유지)
           imageKeyword: imageKeyword.trim() || null,
@@ -106,6 +111,17 @@ export default function ProductForm({
             />
           </label>
           <label className="flex flex-col gap-1">
+            할인율 (%)
+            <input
+              value={discountRate}
+              onChange={(e) => setDiscountRate(e.target.value)}
+              inputMode="numeric"
+              placeholder="0 = 할인 없음"
+              className="rounded border px-3 py-2"
+            />
+            <span className="text-xs text-gray-500">30% 이상이면 홈의 &apos;오늘의 특가&apos;에 나와요.</span>
+          </label>
+          <label className="flex flex-col gap-1">
             옵션 (선택)
             <input
               value={optionName}
@@ -130,11 +146,13 @@ export default function ProductForm({
           <input
             value={imageKeyword}
             onChange={(e) => setImageKeyword(e.target.value)}
-            placeholder="예: hair dryer"
+            placeholder="예: kibble dog food"
             maxLength={100}
             className="rounded border px-3 py-2"
           />
-          <span className="text-xs text-gray-500">비워 두면 상품 이름으로 찾아요. 영어로 쓰면 더 잘 찾아요.</span>
+          <span className="text-xs text-gray-500">
+            첫 단어는 사진에 꼭 보여야 하는 물건으로 써 주세요 (예: 강아지 사료 → kibble dog food). 영어로 쓰면 더 잘 찾아요.
+          </span>
         </label>
 
         <ImagePicker

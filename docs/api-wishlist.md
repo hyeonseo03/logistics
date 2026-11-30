@@ -9,8 +9,8 @@
 
 | 화면 | 필요한 데이터 | 사용하는 API |
 |---|---|---|
-| 홈 `/` | 카테고리 4개, 오늘 출고 가능 상품(당일 출고 센터 + 재고), 품절 임박 상품(1~9개) | `GET /api/categories`, `/api/products`, `/api/inventories`, `/api/warehouses` |
-| 상품 목록·상세 | 상품 + 재고 + 예상 도착일 | `GET /api/products`, `/api/products/{id}`, `/api/products/{id}/inventories`, `/api/categories` |
+| 홈 `/` | 카테고리 31개, 오늘의 특가(카운트다운) · 지금 많이 팔리는 상품(순위) · 세일 · 신상품 | `GET /api/categories`, `/api/products/home`, `/api/inventories`, `/api/warehouses` |
+| 상품 목록 `/products?categoryId=&keyword=&sort=&sale=1`·상세 | 상품(정가·할인율·판매가) + 재고 + 예상 도착일, 판매량순 | `GET /api/products`, `/api/products/best`, `/api/products/{id}`, `/api/products/{id}/inventories`, `/api/categories` |
 | 재입고 알림 신청 (상세) | 품절 상품 알림 | `POST /api/products/{id}/restock-alerts` **(신규)** |
 | 로그인 `/login?redirect=` | 이메일·비밀번호 → JWT | `POST /api/auth/login`, `GET /api/auth/me` |
 | 회원가입 `/signup?redirect=` | 이메일, 비밀번호, 이름, 전화번호 | `POST /api/auth/signup` (중복 이메일 409 `DUPLICATE_EMAIL`) → 자동 로그인 |
@@ -24,13 +24,13 @@
 | 내 정보 관리 | 비밀번호 확인 → 수정 | `POST /api/users/me/verify-password`, `PUT /api/users/me`, `PATCH /api/users/me/password` |
 | 배송지 관리 | 배송지 CRUD | `/api/users/me/addresses` 묶음 |
 | AI 도우미 `/ai` | 질문 → 답변(+상품 검색 결과) | `POST /api/assistant/chat` |
-| 관리자 대시보드 | 오늘 주문·매출, 상태별 주문, 품절 임박 | `GET /api/admin/dashboard` |
-| 관리자 상품 관리 | 상품 CRUD + 사진(미리보기) | `GET/POST/PUT/DELETE /api/admin/products`, `POST /api/admin/products/{id}/image` **(신규)** |
-| 관리자 재고 관리 | 센터별 현재·예약·판매가능 재고, 칸마다 재고 조정 | `GET /api/admin/inventories`, `/api/admin/warehouses`, `/api/admin/products`, `PUT /api/admin/inventories` |
-| 관리자 주문 관리 | 상태 필터, 페이지, 다음 단계 버튼 | `GET /api/admin/orders`, `PATCH /api/admin/orders/{id}/status` |
-| 관리자 배송 관리 | 배송 상태, 예상 도착, 지연 | `GET /api/admin/shipments` + 주문 상태 변경 API |
-| 관리자 회원 관리 | 회원 목록 + 주문 수 | `GET /api/admin/users` |
-| 관리자 통계 분석 | 14일 매출, 카테고리별 매출, 인기 상품, 센터별 출고, 취소·회수율 | `GET /api/admin/analytics` **(신규)** |
+| 관리자 대시보드 `/admin` [요약] | 오늘 주문·매출, 상태별 주문, 품절 임박, AI 품절 위험 수 | `GET /api/admin/dashboard`, `/api/admin/forecasts` |
+| 관리자 상품·재고 `/admin/products` [상품] | 상품 CRUD + 할인율 + 사진(미리보기) | `GET/POST/PUT/DELETE /api/admin/products`, `POST /api/admin/products/{id}/image` **(신규)** |
+| 관리자 상품·재고 [재고] `?tab=inventory` | 센터별 현재·예약·판매가능 재고, 칸마다 재고 조정 | `GET /api/admin/inventories`, `/api/admin/warehouses`, `/api/admin/products`, `PUT /api/admin/inventories` |
+| 관리자 주문·배송 `/admin/orders` [주문] | 상태 필터, 페이지, 다음 단계 버튼 | `GET /api/admin/orders`, `PATCH /api/admin/orders/{id}/status` |
+| 관리자 주문·배송 [배송] `?tab=shipments` | 배송 상태, 예상 도착, 지연 | `GET /api/admin/shipments` + 주문 상태 변경 API |
+| 관리자 대시보드 [회원] `?tab=users` | 회원 목록 + 주문 수 | `GET /api/admin/users` |
+| 관리자 대시보드 [매출·통계] `?tab=analytics` | 14일 매출, 카테고리별 매출, 인기 상품, 센터별 출고, 취소·회수율 | `GET /api/admin/analytics` **(신규)** |
 
 ### 백엔드와 맞추면서 바뀐 점
 - 주문 상태는 백엔드 8단계(`ORDERED`~`RETURNED`), 권한은 `USER`/`ADMIN` 을 그대로 쓴다.

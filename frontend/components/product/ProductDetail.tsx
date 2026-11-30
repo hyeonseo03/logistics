@@ -6,10 +6,11 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/common/AuthContext";
 import QuantitySelector from "@/components/common/QuantitySelector";
 import { useCart } from "@/components/order/CartContext";
+import PriceTag from "@/components/product/PriceTag";
 import ProductImage from "@/components/product/ProductImage";
 import StockBadge from "@/components/product/StockBadge";
 import { getProduct, requestRestockAlert } from "@/lib/api";
-import { formatArrival, formatPrice } from "@/lib/format";
+import { formatArrival } from "@/lib/format";
 import type { ProductWithStock } from "@/types/product";
 
 export default function ProductDetail({ productId }: { productId: number }) {
@@ -112,7 +113,9 @@ export default function ProductDetail({ productId }: { productId: number }) {
         <p className="text-sm text-gray-500">{product.categoryName}</p>
         <h1 className="mt-1 text-2xl font-bold">{product.name}</h1>
         {product.optionName && <p className="mt-1 text-sm text-gray-500">옵션: {product.optionName}</p>}
-        <p className="mt-2 text-2xl font-bold">{formatPrice(product.price)}</p>
+        <div className="mt-3">
+          <PriceTag price={product.price} salePrice={product.salePrice} discountRate={product.discountRate} size="lg" />
+        </div>
         <p className="mt-4 text-gray-700">{product.description}</p>
 
         {/* 재고 상태 + 예상 도착일 */}

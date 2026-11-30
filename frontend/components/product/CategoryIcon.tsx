@@ -1,165 +1,57 @@
-// 카테고리별 색과 아이콘 (상품 이미지 일러스트, 홈 카테고리 바로가기에서 같이 쓴다)
+// 카테고리별 이모지와 배경색 (사진 없는 상품 일러스트, 홈·헤더 카테고리 메뉴에서 같이 쓴다)
+// 카테고리 이름은 백엔드 DataInitializer 의 CATEGORIES 와 같다
 
 interface CategoryStyle {
-  background: string; // 배경 (연한 그라데이션)
-  color: string; // 아이콘·글자 색
-  icon: React.ReactNode; // 24x24 선 아이콘 (svg 안에 들어갈 path)
+  emoji: string;
+  background: string; // 연한 배경색
+  color: string; // 글자 색
 }
 
 const categoryStyles: Record<string, CategoryStyle> = {
-  식품: {
-    background: "bg-gradient-to-br from-green-50 to-green-100",
-    color: "text-green-600",
-    icon: (
-      <>
-        <path d="M12 7c-1.5-1.5-5-1.6-6 1.4-1 3 .5 8 3 9.6 1.2.8 2 .3 3 .3s1.8.5 3-.3c2.5-1.6 4-6.6 3-9.6-1-3-4.5-2.9-6-1.4z" />
-        <path d="M12 7c0-2 1-3.5 3-4" />
-      </>
-    ),
-  },
-  생활용품: {
-    background: "bg-gradient-to-br from-sky-50 to-sky-100",
-    color: "text-sky-600",
-    icon: (
-      <>
-        <path d="M3 11l9-7 9 7" />
-        <path d="M5 10v10h14V10" />
-        <path d="M10 20v-6h4v6" />
-      </>
-    ),
-  },
-  전자기기: {
-    background: "bg-gradient-to-br from-indigo-50 to-indigo-100",
-    color: "text-indigo-600",
-    icon: (
-      <>
-        <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
-        <rect x="3" y="14" width="4" height="6" rx="1.5" />
-        <rect x="17" y="14" width="4" height="6" rx="1.5" />
-      </>
-    ),
-  },
-  패션: {
-    background: "bg-gradient-to-br from-pink-50 to-pink-100",
-    color: "text-pink-600",
-    icon: <path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" />,
-  },
-  // 잎
-  신선식품: {
-    background: "bg-gradient-to-br from-lime-50 to-lime-100",
-    color: "text-lime-600",
-    icon: (
-      <>
-        <path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z" />
-        <path d="M5 19l8-8" />
-      </>
-    ),
-  },
-  // 프라이팬
-  주방용품: {
-    background: "bg-gradient-to-br from-orange-50 to-orange-100",
-    color: "text-orange-600",
-    icon: (
-      <>
-        <circle cx="9" cy="14" r="6" />
-        <path d="M13.2 9.8L20 3" />
-      </>
-    ),
-  },
-  // 화장품 병 (패션이 분홍이라 자주색으로 구분)
-  뷰티: {
-    background: "bg-gradient-to-br from-fuchsia-50 to-fuchsia-100",
-    color: "text-fuchsia-600",
-    icon: (
-      <>
-        <rect x="7" y="10" width="10" height="11" rx="2" />
-        <path d="M10 10V7h4v3" />
-        <path d="M11 7V3h2v4" />
-      </>
-    ),
-  },
-  // 플러그
-  가전: {
-    background: "bg-gradient-to-br from-slate-50 to-slate-200",
-    color: "text-slate-600",
-    icon: (
-      <>
-        <path d="M9 3v5M15 3v5" />
-        <path d="M6 8h12v3a6 6 0 0 1-12 0V8z" />
-        <path d="M12 17v4" />
-      </>
-    ),
-  },
-  // 덤벨 (식품의 초록과 겹치지 않게 청록색)
-  "스포츠·레저": {
-    background: "bg-gradient-to-br from-teal-50 to-teal-100",
-    color: "text-teal-600",
-    icon: (
-      <>
-        <path d="M6.5 6.5v11M17.5 6.5v11" />
-        <path d="M3.5 9v6M20.5 9v6" />
-        <path d="M6.5 12h11" />
-      </>
-    ),
-  },
-  // 발바닥
-  반려동물: {
-    background: "bg-gradient-to-br from-amber-50 to-amber-100",
-    color: "text-amber-600",
-    icon: (
-      <>
-        <circle cx="6.5" cy="10.5" r="1.7" />
-        <circle cx="10" cy="6.5" r="1.7" />
-        <circle cx="14" cy="6.5" r="1.7" />
-        <circle cx="17.5" cy="10.5" r="1.7" />
-        <path d="M12 12c-2.5 0-5 2.8-5 5.2 0 1.5 1.2 2.5 2.6 2.2 1-.2 1.6-.7 2.4-.7s1.4.5 2.4.7c1.4.3 2.6-.7 2.6-2.2 0-2.4-2.5-5.2-5-5.2z" />
-      </>
-    ),
-  },
-  // 연필
-  "문구·오피스": {
-    background: "bg-gradient-to-br from-violet-50 to-violet-100",
-    color: "text-violet-600",
-    icon: (
-      <>
-        <path d="M4 20l1-4L16 5l3 3L8 19l-4 1z" />
-        <path d="M14 7l3 3" />
-      </>
-    ),
-  },
+  "홀리데이 마켓": { emoji: "🎄", background: "bg-red-50", color: "text-red-700" },
+  "프리미엄 셀렉션": { emoji: "💎", background: "bg-indigo-50", color: "text-indigo-700" },
+  채소: { emoji: "🥦", background: "bg-green-50", color: "text-green-700" },
+  "과일·견과·쌀": { emoji: "🍊", background: "bg-orange-50", color: "text-orange-700" },
+  "수산·해산·건어물": { emoji: "🐟", background: "bg-sky-50", color: "text-sky-700" },
+  "정육·가공육·달걀": { emoji: "🥩", background: "bg-rose-50", color: "text-rose-700" },
+  "국·반찬·메인요리": { emoji: "🍲", background: "bg-amber-50", color: "text-amber-700" },
+  "간편식·밀키트·샐러드": { emoji: "🥗", background: "bg-lime-50", color: "text-lime-700" },
+  "면·양념·오일": { emoji: "🍝", background: "bg-yellow-50", color: "text-yellow-700" },
+  "생수·음료": { emoji: "🥤", background: "bg-cyan-50", color: "text-cyan-700" },
+  "커피·차": { emoji: "☕", background: "bg-stone-100", color: "text-stone-700" },
+  "간식·과자·떡": { emoji: "🍪", background: "bg-orange-50", color: "text-orange-700" },
+  베이커리: { emoji: "🥐", background: "bg-amber-50", color: "text-amber-700" },
+  유제품: { emoji: "🥛", background: "bg-blue-50", color: "text-blue-700" },
+  "와인·위스키·데낄라": { emoji: "🍷", background: "bg-purple-50", color: "text-purple-700" },
+  전통주: { emoji: "🍶", background: "bg-teal-50", color: "text-teal-700" },
+  패션의류: { emoji: "👕", background: "bg-slate-100", color: "text-slate-700" },
+  패션잡화: { emoji: "👜", background: "bg-pink-50", color: "text-pink-700" },
+  "레저·홈언더웨어": { emoji: "🧦", background: "bg-violet-50", color: "text-violet-700" },
+  키즈웨어: { emoji: "🧒", background: "bg-yellow-50", color: "text-yellow-700" },
+  주방용품: { emoji: "🍳", background: "bg-zinc-100", color: "text-zinc-700" },
+  "생활용품·리빙": { emoji: "🧻", background: "bg-sky-50", color: "text-sky-700" },
+  가전제품: { emoji: "🔌", background: "bg-indigo-50", color: "text-indigo-700" },
+  "가구·인테리어": { emoji: "🛋️", background: "bg-amber-50", color: "text-amber-800" },
+  유아동: { emoji: "🧸", background: "bg-pink-50", color: "text-pink-700" },
+  반려동물: { emoji: "🐶", background: "bg-orange-50", color: "text-orange-700" },
+  "스포츠·레져·캠핑": { emoji: "⛺", background: "bg-emerald-50", color: "text-emerald-700" },
+  "스킨케어·메이크업": { emoji: "💄", background: "bg-rose-50", color: "text-rose-700" },
+  "헤어·바디·구강": { emoji: "🧴", background: "bg-teal-50", color: "text-teal-700" },
+  럭셔리뷰티: { emoji: "✨", background: "bg-fuchsia-50", color: "text-fuchsia-700" },
+  상품권: { emoji: "🎁", background: "bg-red-50", color: "text-red-700" },
 };
 
-// 모르는 카테고리일 때 (상자 아이콘)
-const defaultStyle: CategoryStyle = {
-  background: "bg-gradient-to-br from-gray-50 to-gray-100",
-  color: "text-gray-500",
-  icon: (
-    <>
-      <path d="M3 7l9-4 9 4-9 4-9-4z" />
-      <path d="M3 7v10l9 4 9-4V7" />
-      <path d="M12 11v10" />
-    </>
-  ),
-};
+const defaultStyle: CategoryStyle = { emoji: "🛒", background: "bg-gray-100", color: "text-gray-700" };
 
 export function getCategoryStyle(categoryName: string | undefined): CategoryStyle {
   return (categoryName && categoryStyles[categoryName]) || defaultStyle;
 }
 
-// 카테고리 아이콘 하나 (크기는 className 으로: 예 "h-8 w-8")
+// 카테고리 이모지 하나 (크기는 글자 크기 className 으로: 예 "text-3xl")
 export default function CategoryIcon({ categoryName, className = "" }: { categoryName?: string; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      {getCategoryStyle(categoryName).icon}
-    </svg>
+    <span className={`leading-none ${className}`} aria-hidden="true">
+      {getCategoryStyle(categoryName).emoji}
+    </span>
   );
 }

@@ -13,7 +13,7 @@ import type { ShipmentStatus } from "@/types/shipment";
 
 const statusFilters: ShipmentStatus[] = ["PREPARING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "RETURNING", "RETURNED", "CANCELED"];
 
-export default function AdminShipmentsPage() {
+export default function ShipmentsPanel() {
   const [data, setData] = useState<Page<AdminShipment> | null>(null);
   const [status, setStatus] = useState<ShipmentStatus | undefined>(undefined); // undefined = 전체
   const [page, setPage] = useState(0);

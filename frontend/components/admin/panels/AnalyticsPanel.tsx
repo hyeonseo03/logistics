@@ -9,7 +9,7 @@ import type { Analytics } from "@/types/admin";
 
 // 통계 분석: 최근 14일 매출, 카테고리별 매출, 인기 상품, 물류센터별 출고, 취소·회수 비율
 // (매출·판매 수량은 취소·회수완료로 환불된 주문을 뺀 값)
-export default function AdminAnalyticsPage() {
+export default function AnalyticsPanel() {
   const [data, setData] = useState<Analytics | null>(null);
   const [error, setError] = useState("");
 

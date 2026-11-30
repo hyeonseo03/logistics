@@ -18,6 +18,7 @@ import type { Claim, ClaimType } from "@/types/claim";
 import type { CancelOrderResponse, CreateOrderRequest, Order, OrderStatus } from "@/types/order";
 import type {
   Category,
+  HomeSections,
   ImageAutoFillResult,
   ImageCandidate,
   Product,
@@ -222,6 +223,8 @@ function toProductWithStock(
     name: response.name,
     description: response.description,
     price: response.price,
+    discountRate: response.discountRate,
+    salePrice: response.salePrice,
     optionName: response.optionName,
     imageUrl: response.imageUrl,
     createdAt: hasTimeZone ? response.createdAt : response.createdAt + "+09:00",
@@ -277,27 +280,57 @@ async function toProductsWithStock(responses: ProductResponse[]): Promise<Produc
 }
 
 // GET /api/products?categoryId=...
-// 검색어(keyword)와 정렬(sort)은 상품 수가 많지 않아 여기서 처리한다.
+// 검색어(keyword)·세일만 보기(saleOnly)·정렬(sort)은 상품 수가 많지 않아 여기서 처리한다.
+// 많이 팔린 순(BEST)은 GET /api/products/best 의 순위를 쓴다
 export async function getProducts(params: ProductSearchParams = {}): Promise<ProductWithStock[]> {
   const path = params.categoryId ? `/api/products?categoryId=${params.categoryId}` : "/api/products";
-  let result = await toProductsWithStock(await get<ProductResponse[]>(path));
+  const sort = params.sort ?? "NEWEST";
+  const bestIdsRequest: Promise<number[]> =
+    sort === "BEST"
+      ? get<ProductResponse[]>("/api/products/best?limit=100").then((list) => list.map((p) => p.id))
+      : Promise.resolve([]);
+  const [responses, bestIds] = await Promise.all([get<ProductResponse[]>(path), bestIdsRequest]);
+  let result = await toProductsWithStock(responses);
 
   // 검색어: 상품 이름에 포함되어 있는지
   const keyword = params.keyword?.trim();
   if (keyword) {
     result = result.filter((p) => p.name.includes(keyword));
   }
+  if (params.saleOnly) {
+    result = result.filter((p) => p.discountRate > 0);
+  }
 
-  // 정렬
-  const sort = params.sort ?? "NEWEST";
+  // 정렬 (가격은 실제 판매가 기준)
+  const bestRank = (id: number) => (bestIds.includes(id) ? bestIds.indexOf(id) : bestIds.length); // 안 팔린 상품은 맨 뒤
   result.sort((a, b) => {
-    if (sort === "PRICE_ASC") return a.price - b.price;
-    if (sort === "PRICE_DESC") return b.price - a.price;
-    if (sort === "NAME") return a.name.localeCompare(b.name, "ko");
+    if (sort === "BEST") return bestRank(a.id) - bestRank(b.id);
+    if (sort === "DISCOUNT") return b.discountRate - a.discountRate;
+    if (sort === "PRICE_ASC") return a.salePrice - b.salePrice;
+    if (sort === "PRICE_DESC") return b.salePrice - a.salePrice;
     return b.createdAt.localeCompare(a.createdAt); // NEWEST: 최신 등록 순
   });
 
   return result;
+}
+
+// GET /api/products/home : 오늘의 특가 · 지금 많이 팔리는 · 세일 · 신상품
+export async function getHomeSections(): Promise<HomeSections> {
+  const home = await get<{ deals: ProductResponse[]; best: ProductResponse[]; sale: ProductResponse[]; newest: ProductResponse[] }>(
+    "/api/products/home"
+  );
+  // 네 섹션을 한 번에 바꾼다 (재고·물류센터 목록은 한 번만 불러온다)
+  const all = await toProductsWithStock([...home.deals, ...home.best, ...home.sale, ...home.newest]);
+  const pick = (list: ProductResponse[], start: number) => all.slice(start, start + list.length);
+  let start = 0;
+  const deals = pick(home.deals, start);
+  start += home.deals.length;
+  const best = pick(home.best, start);
+  start += home.best.length;
+  const sale = pick(home.sale, start);
+  start += home.sale.length;
+  const newest = pick(home.newest, start);
+  return { deals, best, sale, newest };
 }
 
 // GET /api/products/{id}. 상품이 없으면 null

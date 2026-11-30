@@ -10,7 +10,9 @@ export interface Product {
   categoryId: number; // categories.id
   name: string;
   description: string;
-  price: number; // 원 단위
+  price: number; // 정가 (원 단위)
+  discountRate: number; // 할인율 % (0 = 할인 없음)
+  salePrice: number; // 실제 판매가 (할인 없으면 정가와 같다). 장바구니·주문은 이 가격으로 계산된다
   optionName: string | null; // 옵션 (예: "화이트 / L"). 지금은 상품마다 옵션 1개로 단순화, 없으면 null
   imageUrl: string | null; // 아직 이미지가 없으면 null
   imageKeyword?: string | null; // 사진 자동 검색어 (영어 권장, 예: "hair dryer"). 없으면 상품 이름으로 찾는다
@@ -47,14 +49,23 @@ export interface ProductWithStock extends Product {
   estimatedArrivalDate: string | null; // 예상 도착일 "2026-09-30". 품절이면 null
 }
 
-// 상품 목록 정렬 방식
-export type ProductSort = "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "NAME";
+// 상품 목록 정렬 방식 (BEST: 최근 7일 많이 팔린 순, DISCOUNT: 할인율 높은 순)
+export type ProductSort = "NEWEST" | "BEST" | "DISCOUNT" | "PRICE_ASC" | "PRICE_DESC";
 
-// 상품 목록 검색 조건 (categoryId 는 백엔드가 거르고, keyword·sort 는 lib/api.ts 에서 처리한다)
+// 상품 목록 검색 조건 (categoryId 는 백엔드가 거르고, keyword·sort·saleOnly 는 lib/api.ts 에서 처리한다)
 export interface ProductSearchParams {
   keyword?: string;
   categoryId?: number;
   sort?: ProductSort;
+  saleOnly?: boolean; // 할인 중인 상품만
+}
+
+// GET /api/products/home : 홈 화면 상품 섹션
+export interface HomeSections {
+  deals: ProductWithStock[]; // 오늘의 특가 (할인율 30% 이상)
+  best: ProductWithStock[]; // 지금 많이 팔리는 상품 (최근 7일)
+  sale: ProductWithStock[]; // 세일 중인 상품
+  newest: ProductWithStock[]; // 신상품
 }
 
 // restock_alerts 테이블: 재입고 알림 신청 + 상품의 현재 정보
@@ -77,6 +88,7 @@ export interface ProductRequest {
   name: string;
   description: string;
   price: number;
+  discountRate: number; // 할인율 % (0~90)
   optionName: string | null;
   imageUrl: string | null; // 사진은 이미지 업로드 API 로 올리고, 수정할 때는 기존 값을 그대로 보낸다
   imageKeyword?: string | null; // 사진 검색어 (선택, 100자 이하). 등록할 때 사진이 없으면 이 말로 사진을 자동으로 찾는다

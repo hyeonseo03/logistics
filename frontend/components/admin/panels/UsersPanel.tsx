@@ -7,7 +7,7 @@ import { formatDateTime, maskPhone } from "@/lib/format";
 import type { AdminUser, Page } from "@/types/admin";
 
 // 회원 목록 (최근 가입 순, 20명씩). 개인정보 보호를 위해 전화번호는 가려서 보여준다
-export default function AdminUsersPage() {
+export default function UsersPanel() {
   const [data, setData] = useState<Page<AdminUser> | null>(null);
   const [page, setPage] = useState(0);
   const [error, setError] = useState("");

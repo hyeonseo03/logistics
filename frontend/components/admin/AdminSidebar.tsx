@@ -5,16 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/common/AuthContext";
 import { useToast } from "@/components/common/Toast";
 
-// 관리자 화면 메뉴
+// 관리자 화면 메뉴 4개 (자세한 화면은 각 메뉴 안의 탭으로 나뉜다)
 const menus = [
-  { href: "/admin", label: "대시보드" },
-  { href: "/admin/orders", label: "주문 관리" },
-  { href: "/admin/products", label: "상품 관리" },
-  { href: "/admin/inventory", label: "재고 관리" },
+  { href: "/admin", label: "대시보드" }, // 요약 · 매출·통계 · 회원
+  { href: "/admin/orders", label: "주문·배송" }, // 주문 · 배송
+  { href: "/admin/products", label: "상품·재고" }, // 상품 · 재고
   { href: "/admin/forecast", label: "수요 예측" },
-  { href: "/admin/shipments", label: "배송 관리" },
-  { href: "/admin/users", label: "회원 관리" },
-  { href: "/admin/analytics", label: "통계 분석" },
 ];
 
 // PC: 왼쪽 세로 메뉴 / 모바일: 위쪽 가로 메뉴 (가로 스크롤)

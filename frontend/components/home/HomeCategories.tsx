@@ -6,14 +6,8 @@ import CategoryIcon, { getCategoryStyle } from "@/components/product/CategoryIco
 import { getCategories } from "@/lib/api";
 import type { Category } from "@/types/product";
 
-// 휴대폰: 가로 스크롤 한 줄 (snap: 손을 떼면 칸에 맞춰 멈춘다) / PC: 6칸 그리드
-const listClass =
-  "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0";
-// 휴대폰에서는 칸 너비를 고정해서 다음 칸이 살짝 보이게 한다 (밀어서 더 볼 수 있다는 힌트)
-const itemSizeClass = "h-24 w-24 shrink-0 snap-start sm:h-28 sm:w-auto";
-
-// 홈: 카테고리 바로가기 (누르면 그 카테고리를 골라 둔 상품 목록으로)
-// 카테고리가 11개라서 휴대폰에서는 가로로 밀어 보는 한 줄, PC(sm 이상)에서는 6칸 그리드 2줄로 보여준다
+// 홈: 카테고리 바로가기 (동그란 아이콘 + 이름). 누르면 그 카테고리 상품 목록으로
+// 휴대폰 5칸 / 태블릿 8칸 / PC 11칸 그리드
 export default function HomeCategories() {
   const [categories, setCategories] = useState<Category[] | null>(null);
 
@@ -24,16 +18,8 @@ export default function HomeCategories() {
   }, []);
 
   if (categories === null) {
-    // 불러오는 동안 같은 크기의 빈 카드를 보여준다 (화면이 덜컹거리지 않게)
-    return (
-      <div className={listClass}>
-        {Array.from({ length: 6 }, (_, n) => (
-          <div key={n} className={`${itemSizeClass} animate-pulse rounded-xl bg-gray-100`} />
-        ))}
-      </div>
-    );
+    return <div className="h-48 animate-pulse rounded-xl bg-gray-100" />;
   }
-
   if (categories.length === 0) {
     return (
       <Link href="/products" className="text-blue-600 underline">
@@ -43,20 +29,24 @@ export default function HomeCategories() {
   }
 
   return (
-    <div className={listClass}>
+    <ul className="grid grid-cols-5 gap-x-2 gap-y-5 sm:grid-cols-8 lg:grid-cols-11">
       {categories.map((category) => {
         const style = getCategoryStyle(category.name);
         return (
-          <Link
-            key={category.id}
-            href={`/products?categoryId=${category.id}`}
-            className={`group flex ${itemSizeClass} flex-col items-center justify-center gap-2 rounded-xl px-1 ${style.background} ${style.color} transition hover:-translate-y-0.5 hover:shadow-md`}
-          >
-            <CategoryIcon categoryName={category.name} className="h-9 w-9 transition group-hover:scale-110 sm:h-10 sm:w-10" />
-            <span className="whitespace-nowrap text-sm font-semibold">{category.name}</span>
-          </Link>
+          <li key={category.id}>
+            <Link href={`/products?categoryId=${category.id}`} className="group flex flex-col items-center gap-1.5 text-center">
+              <span
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${style.background} transition group-hover:-translate-y-0.5 group-hover:shadow-md`}
+              >
+                <CategoryIcon categoryName={category.name} className="text-2xl" />
+              </span>
+              <span className="line-clamp-2 text-[11px] leading-tight text-gray-700 group-hover:text-blue-600 sm:text-xs">
+                {category.name}
+              </span>
+            </Link>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

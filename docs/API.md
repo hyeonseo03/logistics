@@ -107,6 +107,8 @@
 | 메서드 | 주소 | 설명 |
 |---|---|---|
 | GET | `/api/products?categoryId=` | 상품 목록 (`ProductResponse[]`: 상품 + `categoryName` + `imageKeyword` + `totalStock`) |
+| GET | `/api/products/home` | 홈 화면 `{ deals, best, sale, newest }` — 오늘의 특가(할인율 30% 이상, 높은 순 4개, 재고 있는 것만) · 지금 많이 팔리는(최근 7일 판매 수량 순 8개) · 세일(특가 제외, 할인율 순 8개) · 신상품(등록일 순 8개) |
+| GET | `/api/products/best?limit=30` | 최근 7일 많이 팔린 순 (취소·회수완료 주문 제외, 판매 없는 상품은 빠짐). `limit` 1~100 |
 | GET | `/api/products/{id}` | 상품 상세 |
 | GET | `/api/products/{id}/inventories` | 상품의 물류센터별 재고 |
 | GET | `/api/categories` | 카테고리 목록 |
@@ -114,6 +116,9 @@
 | GET | `/api/inventories` | 전체 재고 목록 (프론트 상품 목록이 출고 센터 계산에 사용) |
 
 판매가능재고 = `quantity`(실물) − `reservedQuantity`(주문됐지만 아직 출고 전).
+
+가격: `price` = 정가, `discountRate` = 할인율 %(0~90), `salePrice` = 실제 판매가(정가 × (100 − 할인율)% 를 10원 단위로 내림).
+장바구니 `price`·`lineTotal` 과 주문 상품 `price` 는 모두 **판매가** 기준이고, 주문 상품에는 주문 당시 판매가가 저장된다.
 
 ---
 
@@ -307,7 +312,8 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 
 ```jsonc
 // POST/PUT /api/admin/products  (imageKeyword: 사진 검색어, 선택, 영어 권장, 100자 이하)
-{ "categoryId": 1, "name": "새 상품", "description": "설명", "price": 12000, "optionName": null, "imageUrl": null, "imageKeyword": "hair dryer" }
+// discountRate: 할인율 % (선택, 0~90, 없으면 0). imageKeyword: 첫 단어는 사진 속 물건 (태그에 이 단어가 있는 사진을 먼저 고른다)
+{ "categoryId": 1, "name": "새 상품", "description": "설명", "price": 12000, "discountRate": 20, "optionName": null, "imageUrl": null, "imageKeyword": "hair dryer" }
 
 // GET /api/admin/products/5/image-candidates?keyword=hair%20dryer
 [

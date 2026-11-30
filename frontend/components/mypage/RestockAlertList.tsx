@@ -82,7 +82,7 @@ export default function RestockAlertList() {
                 <Link href={`/products/${product.id}`} className="font-semibold hover:underline">
                   {product.name}
                 </Link>
-                <p className="text-sm">{formatPrice(product.price)}</p>
+                <p className="text-sm">{formatPrice(product.salePrice)}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                   <StockBadge status={product.stockStatus} quantity={product.totalStock} />
                   {restocked && <span className="font-semibold text-green-700">재입고되었어요!</span>}

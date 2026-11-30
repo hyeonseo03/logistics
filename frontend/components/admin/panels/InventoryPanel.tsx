@@ -7,7 +7,7 @@ import { adjustInventory, getInventoryTable } from "@/lib/api";
 import type { InventoryTable } from "@/types/admin";
 
 // 재고 관리: 상품 × 물류센터 표. 칸마다 [조정] 으로 현재재고(실물)를 바꾼다
-export default function AdminInventoryPage() {
+export default function InventoryPanel() {
   const [table, setTable] = useState<InventoryTable | null>(null);
   const [onlyLowStock, setOnlyLowStock] = useState(false); // 부족 재고만 보기
   const [error, setError] = useState(""); // 재고 정보를 못 불러왔을 때 안내 (예: 백엔드 서버가 꺼져 있음)

@@ -4,9 +4,9 @@ import { imageSrc } from "@/lib/api";
 
 // 크기별 아이콘·글자 크기
 const sizeStyles = {
-  small: { icon: "h-8 w-8", text: "" }, // 장바구니·주문 내역 썸네일 (글자 없이 아이콘만)
-  medium: { icon: "h-14 w-14", text: "text-xs" }, // 상품 목록 카드
-  large: { icon: "h-24 w-24", text: "text-sm" }, // 상품 상세
+  small: { icon: "text-2xl", text: "" }, // 장바구니·주문 내역 썸네일 (글자 없이 아이콘만)
+  medium: { icon: "text-5xl", text: "text-xs" }, // 상품 목록 카드
+  large: { icon: "text-8xl", text: "text-sm" }, // 상품 상세
 };
 
 // 정사각형 상품 이미지. 상품 목록·상세·장바구니·주문 내역에서 모두 이 컴포넌트를 쓴다
@@ -50,6 +50,7 @@ export default function ProductImage({
       role="img"
       aria-label={`${name} (${categoryName ?? "상품"} 일러스트)`}
       className={`relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded ${style.background} ${style.color} ${className}`}
+      title={name}
     >
       {/* 배경 장식 원 */}
       <span className="absolute -right-6 -top-6 h-1/2 w-1/2 rounded-full bg-white/40" aria-hidden="true" />
