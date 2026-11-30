@@ -69,7 +69,7 @@ public class DataInitializer implements CommandLineRunner {
     // 실제 브랜드 이름은 쓰지 않는다 (상표 문제)
     private static final List<Seed> PRODUCTS = List.of(
             // ───── 홀리데이 마켓 ─────
-            seed("홀리데이 마켓", "크리스마스 솔방울 리스 40cm", "현관과 거실을 꾸미는 솔방울 리스입니다.", 32900, 20, "wreath christmas door", day(11, 20),
+            seed("홀리데이 마켓", "크리스마스 솔방울 리스 40cm", "현관과 거실을 꾸미는 솔방울 리스입니다.", 32900, 20, "wreath christmas", day(11, 20),
                     s(GYEONGGI, 60)),
             seed("홀리데이 마켓", "홀리데이 버터쿠키 선물세트", "버터 쿠키 4종을 담은 선물 상자입니다.", 24900, 15, "cookies christmas gift", day(11, 22),
                     s(SEOUL, 80)),
@@ -176,9 +176,9 @@ public class DataInitializer implements CommandLineRunner {
             // ───── 전통주 ─────
             seed("전통주", "생막걸리 750ml 4병", "국산 쌀로 빚은 생막걸리입니다.", 13900, 0, "makgeolli", day(10, 6),
                     s(GYEONGGI, 40)),
-            seed("전통주", "증류식 소주 375ml", "쌀로 빚어 증류한 전통 소주입니다.", 22000, 15, "soju", day(10, 9),
+            seed("전통주", "증류식 소주 375ml", "쌀로 빚어 증류한 전통 소주입니다.", 22000, 15, "soju bottles green", day(10, 9),
                     s(GYEONGGI, 30)),
-            seed("전통주", "매실주 700ml", "청매실로 담근 달콤한 매실주입니다.", 18000, 20, "plum wine bottle", day(10, 11),
+            seed("전통주", "매실주 700ml", "청매실로 담근 달콤한 매실주입니다.", 18000, 20, "liqueur bottles", day(10, 11),
                     s(BUSAN, 30)),
             // ───── 패션의류 ─────
             seed("패션의류", "기본 반팔 티셔츠", "면 100% 데일리 반팔 티셔츠입니다.", 15900, 0, "tshirt white", day(9, 1),
@@ -239,14 +239,15 @@ public class DataInitializer implements CommandLineRunner {
             // ───── 유아동 ─────
             seed("유아동", "원목 쌓기 블록 50pcs", "모서리를 둥글게 다듬은 원목 블록입니다.", 34900, 0, "blocks wooden toy", day(9, 27),
                     s(SEOUL, 30)),
-            seed("유아동", "아기 물티슈 100매 10팩", "순한 성분의 도톰한 물티슈입니다.", 19900, 20, "wipes wet", day(9, 9),
+            seed("유아동", "신생아 니트 덧신 2켤레", "부드러운 면 니트로 짠 아기 덧신입니다.", 12900, 20, "booties baby knitted", day(9, 9),
                     s(GYEONGGI, 100)),
             seed("유아동", "유아 젖병 260ml", "배앓이를 줄여 주는 유아 젖병입니다.", 15900, 10, "bottle baby milk", day(10, 23),
                     s(BUSAN, 30)),
             // ───── 반려동물 ─────
             seed("반려동물", "강아지 건식 사료 2kg", "소화가 잘 되는 전연령 강아지 사료입니다.", 25900, 15, "kibble dog food", day(10, 29),
                     s(GYEONGGI, 40)),
-            seed("반려동물", "고양이 모래 10L", "먼지가 적은 벤토나이트 고양이 모래입니다.", 15900, 0, "litter cat box", day(9, 23),
+            // "cat litter" 로 찾으면 고양이 사진만 나와서, 사진이 잘 나오는 사료 상품으로 바꿨다
+            seed("반려동물", "고양이 건식 사료 1.5kg", "헤어볼 관리에 좋은 전연령 고양이 사료입니다.", 19900, 0, "kibble bowl stainless", day(9, 23),
                     s(SEOUL, 50)),
             seed("반려동물", "반려견 로프 장난감 3종", "튼튼한 면 로프 터그 장난감입니다.", 9900, 30, "rope toy dog", day(11, 4),
                     s(BUSAN, 40)),
@@ -279,11 +280,11 @@ public class DataInitializer implements CommandLineRunner {
             seed("럭셔리뷰티", "골드 아이섀도 팔레트", "12가지 컬러의 아이섀도 팔레트입니다.", 59000, 0, "eyeshadow palette", day(11, 19),
                     s(SEOUL, 20)),
             // ───── 상품권 ─────
-            seed("상품권", "모바일 상품권 3만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 30000, 0, "voucher gift card", day(8, 1),
+            seed("상품권", "모바일 상품권 3만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 30000, 0, "gift card envelope", day(8, 1),
                     s(SEOUL, 999)),
-            seed("상품권", "모바일 상품권 5만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 50000, 0, "voucher gift card", day(8, 1),
+            seed("상품권", "모바일 상품권 5만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 50000, 0, "gift card envelope", day(8, 1),
                     s(SEOUL, 999)),
-            seed("상품권", "모바일 상품권 10만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 100000, 0, "voucher gift card", day(8, 1),
+            seed("상품권", "모바일 상품권 10만원", "LOGISTICS 에서 쓰는 모바일 상품권입니다.", 100000, 0, "gift card envelope", day(8, 1),
                     s(SEOUL, 999))
     );
 
