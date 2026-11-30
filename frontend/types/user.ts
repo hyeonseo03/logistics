@@ -11,12 +11,6 @@ export interface User {
   createdAt: string; // 시간대 없이 온다 (예: "2026-10-23T10:00:00", 한국 시간)
 }
 
-// POST /api/auth/login 요청
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
 // POST /api/auth/login 응답 (백엔드 LoginResponse)
 export interface LoginResponse {
   accessToken: string; // 이후 요청마다 "Authorization: Bearer {accessToken}" 헤더로 보낸다

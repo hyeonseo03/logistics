@@ -2,7 +2,7 @@
 
 ## 프로젝트 개요
 - AI 물류·유통 플랫폼 Logistics의 백엔드. 프론트엔드(Next.js, ../frontend)는 mock 데이터로 이미 만들어져 있다.
-- 프론트의 types/ 와 docs/api-wishlist.md 가 API 설계 기준이다. 응답 JSON 모양을 프론트 타입과 맞춘다.
+- 프론트의 types/ 와 ../docs/api-wishlist.md 가 API 설계 기준이다. 응답 JSON 모양을 프론트 타입과 맞춘다.
 - 나는 비전공자 초보 개발자고 목표는 백엔드 취업이다. 단순하고 교과서적인 Spring 구조로 작성한다.
 
 ## 기술

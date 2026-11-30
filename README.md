@@ -5,10 +5,11 @@ AI 물류·유통 플랫폼 학습 프로젝트입니다.
 **주문한 뒤에도 배송 단계에 맞게 되돌릴 수 있는 것**(출고 전 즉시 취소 / 출고 후 회수)을 핵심으로 만들었습니다.
 
 ```
-frontend/  Next.js 쇼핑몰 + 관리자 화면 (http://localhost:3000)
-backend/   Spring Boot REST API (http://localhost:8080)
-ai/        AI 수요 예측 (Python · PyTorch): 상품별 14일 판매 예측 → 품절 예상일 · 보충 추천 (ai/README.md)
-docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.md(작업 기록)
+logistics/
+├─ frontend/   Next.js 쇼핑몰 + 관리자 화면 (http://localhost:3000)
+├─ backend/    Spring Boot REST API (http://localhost:8080)
+├─ ai/         AI 수요 예측 (Python · PyTorch): 상품별 14일 판매 예측 → 품절 예상일 · 보충 추천
+└─ docs/       API · ERD · 시연 순서 · AI 설계 · 화면별 API 정리 · history/(작업 기록)
 ```
 
 ## 주요 기능
@@ -76,6 +77,8 @@ cd backend
 cp .env.example .env      # 값을 채운다 (아래 "환경변수" 참고). .env 는 git 에 올라가지 않는다
 ./gradlew bootRun         # Windows: gradlew.bat bootRun
 ```
+IntelliJ 로 실행해도 된다: `backend` 폴더를 열고 `BackendApplication` 실행. 이때 Run Configuration 의 **Working directory 는 `backend` 폴더**여야 `.env` 를 읽는다.
+
 처음 실행하면 자동으로 만들어지는 것
 - 관리자 계정 (`ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 - 카테고리 11개, 상품 49개, 물류센터 3곳(서울·경기·부산)과 재고 (이미 DB 가 있으면 없는 카테고리·상품만 추가)
@@ -90,10 +93,23 @@ cp .env.example .env.local   # 백엔드 주소가 기본값(http://localhost:80
 npm run dev
 ```
 
-### 4. 테스트
+### 4. AI 수요 예측 (선택)
+```powershell
+cd ai
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+$env:DB_PASSWORD = "backend/.env 의 값"
+python src/predict_daily.py --demo     # 상품 × 14일 예측을 demand_forecasts 에 저장
+```
+그 뒤 관리자 화면 `/admin/forecast` 에서 확인한다. 화면의 [예측 다시 실행] 버튼을 쓰려면 백엔드 실행 인자에
+`--app.forecast.python=../ai/.venv/Scripts/python.exe --app.forecast.demo=true` 를 넣는다 (매일 새벽 자동 실행은 `--app.forecast.scheduler.enabled=true`).
+자세한 내용은 [`ai/README.md`](ai/README.md).
+
+### 5. 테스트
 ```bash
-cd backend && ./gradlew build             # 전체 테스트 (H2 사용, PostgreSQL 없어도 됨)
-cd frontend && npx tsc --noEmit && npm run lint
+cd backend && ./gradlew test              # 전체 테스트 (H2 사용, PostgreSQL 없어도 됨)
+cd frontend && npm run lint && npm run build
 ```
 
 시연 순서는 [`docs/DEMO.md`](docs/DEMO.md) 를 보면 된다.
@@ -130,4 +146,5 @@ cd frontend && npx tsc --noEmit && npm run lint
 - [`docs/ERD.md`](docs/ERD.md) — 테이블 관계와 재고가 움직이는 시점
 - [`docs/DEMO.md`](docs/DEMO.md) — 시연 순서와 코드 점검 결과
 - [`docs/AI_FORECAST.md`](docs/AI_FORECAST.md) — AI 수요 예측 설계 · 실험 결과 · 연결 방법
-- [`docs/PLAN.md`](docs/PLAN.md), [`docs/PLAN-POLISH.md`](docs/PLAN-POLISH.md) — 단계별 작업 기록
+- [`docs/api-wishlist.md`](docs/api-wishlist.md) — 화면별로 필요한 데이터와 API
+- [`docs/history/`](docs/history/) — 단계별 작업 기록 (PLAN, PLAN-POLISH)

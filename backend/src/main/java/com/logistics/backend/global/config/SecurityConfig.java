@@ -45,7 +45,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
                         // 누구나: 상품·카테고리·물류센터·재고 조회 (프론트 상품 목록이 재고 목록으로 출고 센터를 계산한다)
                         .requestMatchers(HttpMethod.GET,
-                                "/api/hello",
                                 "/api/products", "/api/products/**",
                                 "/api/categories", "/api/categories/**",
                                 "/api/warehouses", "/api/warehouses/**",

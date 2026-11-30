@@ -9,4 +9,4 @@ npm run dev                  # http://localhost:3000
 ```
 
 - 화면은 `lib/api.ts` 의 함수만 호출한다 (모든 함수가 백엔드 REST API 를 부른다)
-- 화면별로 필요한 데이터와 API: [`docs/api-wishlist.md`](docs/api-wishlist.md)
+- 화면별로 필요한 데이터와 API: [`../docs/api-wishlist.md`](../docs/api-wishlist.md)

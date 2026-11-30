@@ -19,8 +19,7 @@ ai/
    ├─ preprocess.py     DACON 데이터 전처리
    ├─ experiment.py     모델 코드 (DLinear, LSTM/GRU/Attention) · 실험 실행
    ├─ config.py, dataset.py
-   ├─ research/         실험 기록 (exp13, exp14, 키워드 · 공휴일 비교 등)
-   └─ legacy/           예전 LSTM 코드 (참고용)
+   └─ research/         실험 기록 (exp13, exp14, 키워드 · 공휴일 비교 등)
 ```
 
 ## 설치
