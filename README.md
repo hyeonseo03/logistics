@@ -7,6 +7,7 @@ AI 물류·유통 플랫폼 학습 프로젝트입니다.
 ```
 frontend/  Next.js 쇼핑몰 + 관리자 화면 (http://localhost:3000)
 backend/   Spring Boot REST API (http://localhost:8080)
+ai/        AI 수요 예측 (Python · PyTorch): 상품별 14일 판매 예측 → 품절 예상일 · 보충 추천 (ai/README.md)
 docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.md(작업 기록)
 ```
 
@@ -26,6 +27,7 @@ docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.
 - 상품 등록·수정·삭제 + 사진 업로드(jpg·png·webp, 5MB 이하, 미리보기)
 - 상품 사진: Pixabay API 로 자동 검색 (키는 환경변수, 백엔드만 사용, 서버에 내려받아 저장). 후보 3장 중 고르기, 사진 없는 상품 한 번에 채우기
 - 물류센터별 재고 조정, 주문 상태 변경(포장 → 출고 → 배송중 → 배송완료, 회수 완료), 배송 목록(예상 도착·지연), 회원 목록, 통계 분석
+- AI 수요 예측: 상품별 14일 판매 예측 → 품절 예상일 · 보충 추천 ([`docs/AI_FORECAST.md`](docs/AI_FORECAST.md))
 
 **백엔드에서 신경 쓴 점**
 - 동시 주문에도 정확한 재고: "판매가능재고 ≥ 주문 수량" 조건을 넣은 UPDATE 한 줄로 예약 → 마지막 1개에 100명이 동시에 주문해도 1명만 성공 (`StockConcurrencyTest`)
@@ -108,4 +110,5 @@ cd frontend && npx tsc --noEmit && npm run lint
 - [`docs/API.md`](docs/API.md) — REST API 목록과 요청·응답 예시
 - [`docs/ERD.md`](docs/ERD.md) — 테이블 관계와 재고가 움직이는 시점
 - [`docs/DEMO.md`](docs/DEMO.md) — 시연 순서와 코드 점검 결과
+- [`docs/AI_FORECAST.md`](docs/AI_FORECAST.md) — AI 수요 예측 설계 · 실험 결과 · 연결 방법
 - [`docs/PLAN.md`](docs/PLAN.md), [`docs/PLAN-POLISH.md`](docs/PLAN-POLISH.md) — 단계별 작업 기록

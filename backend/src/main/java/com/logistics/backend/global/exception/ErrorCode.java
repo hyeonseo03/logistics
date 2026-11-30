@@ -50,7 +50,10 @@ public enum ErrorCode {
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
     INVALID_STATUS_CHANGE(HttpStatus.CONFLICT, "현재 주문 상태에서는 바꿀 수 없는 상태입니다."),
     ADDRESS_CHANGE_NOT_ALLOWED(HttpStatus.CONFLICT, "출고된 이후에는 배송지를 변경할 수 없습니다."),
-    SHIPMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "배송 정보를 찾을 수 없습니다.");
+    SHIPMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "배송 정보를 찾을 수 없습니다."),
+
+    // AI 수요 예측
+    FORECAST_RUN_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "판매량 예측 실행에 실패했습니다.");
 
     private final HttpStatus status;
     private final String message;

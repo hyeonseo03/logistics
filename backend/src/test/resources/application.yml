@@ -33,3 +33,7 @@ app:
     api-key: ""               # 내 PC 에 PIXABAY_API_KEY 가 있어도 테스트에서는 쓰지 않는다
     auto-fill-on-startup: false
     request-delay-ms: 0
+  # 테스트에서는 Python 예측을 자동 실행하지 않는다 (예측 행은 테스트가 직접 넣는다)
+  forecast:
+    scheduler:
+      enabled: false

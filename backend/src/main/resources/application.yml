@@ -46,3 +46,10 @@ app:
     api-key: ${PIXABAY_API_KEY:} # 상품 사진 검색 키 (비어 있으면 사진 검색 기능만 꺼지고 서버는 정상 실행)
     auto-fill-on-startup: true   # 서버 시작 시 사진이 없는 상품에 사진을 자동으로 넣는다 (키가 있을 때만)
     request-delay-ms: 700        # 자동 채우기에서 요청 사이에 쉬는 시간 (Pixabay 분당 요청 제한 대비)
+  # AI 수요 예측 (docs/AI_FORECAST.md). 서버가 Python 스크립트를 실행해 demand_forecasts 테이블을 채운다
+  forecast:
+    python: python                         # 파이썬 실행 파일 (가상환경이면 ../ai/.venv/Scripts/python.exe 등)
+    script: ../ai/src/predict_daily.py     # backend 폴더 기준 경로
+    demo: false                            # true 면 --demo (주문 기록이 부족한 상품에 시연용 판매 패턴 사용)
+    scheduler:
+      enabled: false                       # true 면 매일 새벽 3시에 자동 실행

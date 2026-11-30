@@ -14,6 +14,7 @@ erDiagram
     products ||--o{ cart_items : ""
     users ||--o{ restock_alerts : "재입고 알림"
     products ||--o{ restock_alerts : ""
+    products ||--o{ demand_forecasts : "AI 판매 예측"
 
     orders ||--|{ order_items : "주문 상품"
     products ||--o{ order_items : ""
@@ -73,6 +74,15 @@ erDiagram
         int quantity "실물 재고"
         int reserved_quantity "주문됐지만 출고 전"
         timestamp updated_at
+    }
+    demand_forecasts {
+        bigint id PK
+        bigint product_id FK
+        date base_date "예측 기준일, IDX(base_date, product_id)"
+        date forecast_date "base_date ~ +13"
+        double predicted_quantity "예상 판매 개수"
+        varchar model_name "dlinear+attention"
+        timestamp created_at
     }
     cart_items {
         bigint id PK
@@ -174,6 +184,7 @@ erDiagram
 | `returns` | 회수 | 출고 후 취소 시 생성 |
 | `shipments` | 배송 | 주문 1건에 1개, 주문과 함께 생성 |
 | `shipment_events` | 배송 타임라인 | 주문 상태가 바뀔 때마다 자동으로 한 줄 |
+| `demand_forecasts` | AI 판매량 예측 (상품 × 14일) | **Python(`ai/src/predict_daily.py`)이 채우고 백엔드는 읽기만** 한다. 같은 `base_date` 로 다시 돌리면 지우고 새로 넣음. 화면은 가장 최근 `base_date` 만 사용. 상품 삭제 시 함께 삭제 ([`AI_FORECAST.md`](AI_FORECAST.md)) |
 
 ## 재고가 움직이는 시점
 

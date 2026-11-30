@@ -3,6 +3,7 @@ package com.logistics.backend.product.service;
 import com.logistics.backend.cart.repository.CartItemRepository;
 import com.logistics.backend.category.entity.Category;
 import com.logistics.backend.category.repository.CategoryRepository;
+import com.logistics.backend.forecast.repository.DemandForecastRepository;
 import com.logistics.backend.global.exception.BusinessException;
 import com.logistics.backend.global.exception.ErrorCode;
 import com.logistics.backend.inventory.dto.ProductStockTotal;
@@ -33,6 +34,7 @@ public class ProductService {
     private final CartItemRepository cartItemRepository;
     private final OrderItemRepository orderItemRepository;
     private final RestockAlertRepository restockAlertRepository;
+    private final DemandForecastRepository demandForecastRepository;
 
     public List<ProductResponse> getProducts(Long categoryId) {
         List<Product> products = (categoryId == null)
@@ -103,6 +105,7 @@ public class ProductService {
         cartItemRepository.deleteAllByProductId(id);
         restockAlertRepository.deleteAllByProductId(id);
         inventoryRepository.deleteAllByProductId(id);
+        demandForecastRepository.deleteAllByProductId(id);
         productRepository.delete(product);
     }
 

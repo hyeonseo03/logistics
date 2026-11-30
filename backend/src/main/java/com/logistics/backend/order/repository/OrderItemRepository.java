@@ -5,6 +5,7 @@ import com.logistics.backend.order.entity.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -17,4 +18,10 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     @Query("select i from OrderItem i join fetch i.order o join fetch i.product p join fetch p.category"
             + " join fetch i.warehouse where o.status not in :excluded")
     List<OrderItem> findAllForAnalytics(Collection<OrderStatus> excluded);
+
+    // 수요 예측 상세: 한 상품이 기간 [from, to) 동안 팔린 주문 상품 (취소·회수완료 등 excluded 상태는 빼고)
+    @Query("select i from OrderItem i join fetch i.order o where i.product.id = :productId"
+            + " and o.status not in :excluded and o.createdAt >= :from and o.createdAt < :to")
+    List<OrderItem> findSoldItemsByProduct(Long productId, Collection<OrderStatus> excluded,
+                                           LocalDateTime from, LocalDateTime to);
 }

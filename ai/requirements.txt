@@ -1,0 +1,7 @@
+numpy>=1.26
+pandas>=2.0
+torch>=2.2
+holidays>=0.40
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+matplotlib>=3.8

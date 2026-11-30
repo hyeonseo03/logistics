@@ -301,6 +301,9 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 | GET | `/api/admin/shipments?status=&page=0&size=20` | 배송 목록 (마지막 이력, 예상 도착, 지연 여부) |
 | GET | `/api/admin/users?page=0&size=20` | 회원 목록 (주문 수 포함) |
 | GET | `/api/admin/analytics` | 통계: 최근 14일 일별 주문·매출, 카테고리별 매출, 인기 상품 TOP 5, 센터별 출고 수량, 취소·회수 건수 |
+| GET | `/api/admin/forecasts` | AI 수요 예측 목록 (가장 최근 기준일). 위험 → 주의 → 여유, 같은 상태면 품절 예상일 빠른 순. 예측이 없으면 `baseDate: null, items: []` (200) |
+| GET | `/api/admin/forecasts/{productId}` | 상품 하나의 예측 상세: 요약 + `daily`(14일 예측) + `recentSales`(기준일 전 28일 실제 판매, 없는 날 0). 상품이 없으면 404 `PRODUCT_NOT_FOUND`. 이 상품 예측이 없으면 `daily: []`, `status: null` |
+| POST | `/api/admin/forecasts/run` | 서버에서 Python 예측 실행 (최대 3분) → `{ "baseDate": "2026-12-01", "rows": 686 }`. 실패하면 500 `FORECAST_RUN_FAILED` (메시지에 원인 요약) |
 
 ```jsonc
 // POST/PUT /api/admin/products  (imageKeyword: 사진 검색어, 선택, 영어 권장, 100자 이하)
@@ -341,6 +344,28 @@ SHIPPED, IN_TRANSIT, DELIVERED ─→ RETURNING(회수중) → RETURNED(회수�
 - Pixabay 주소를 DB 에 그대로 저장하지 않고(핫링크 금지) 내 서버 `/uploads/products/` 에 내려받아 저장한다. 5MB 이하, 매직 넘버가 jpg·png·webp 인 파일만.
 - 검색 결과는 24시간 서버 메모리에 캐시한다 (같은 검색어는 Pixabay 를 다시 부르지 않음).
 - 서버 시작 시 `app.pixabay.auto-fill-on-startup: true` 이고 키가 있으면 사진이 없는 상품을 자동으로 채운다. 관리자가 올린 사진은 덮어쓰지 않는다.
+
+AI 수요 예측 ([`AI_FORECAST.md`](AI_FORECAST.md))
+```jsonc
+// GET /api/admin/forecasts
+{
+  "baseDate": "2026-12-01", "modelName": "dlinear+attention",
+  "items": [
+    { "productId": 3, "productName": "제주 감귤 3kg", "imageUrl": "/uploads/products/3.jpg",
+      "availableStock": 10, "forecast7Days": 14.0, "forecast14Days": 28.0,
+      "stockoutDate": "2026-12-06", "daysUntilStockout": 5, "reorderQuantity": 18, "status": "DANGER" },
+    "..."
+  ]
+}
+// GET /api/admin/forecasts/3  = 위 요약 필드 + baseDate, modelName +
+{ "daily": [ { "date": "2026-12-01", "predictedQuantity": 2.0 }, "... 14일" ],
+  "recentSales": [ { "date": "2026-11-03", "quantity": 0 }, "... 28일 (기준일 전날까지)" ] }
+```
+- 판매 가능 재고 = 모든 센터의 (`quantity - reserved_quantity`) 합
+- 품절 예상일 = 예측을 첫날부터 더해 가다 재고를 **넘는** 첫 날 (14일 안에 안 넘으면 `null`). `daysUntilStockout` = 기준일부터 며칠 뒤인지 (0 = 기준일 당일)
+- 보충 추천 = `max(0, ceil(14일 예상 판매 - 판매 가능 재고))`
+- 상태: 품절 예상일이 예측 1~7일째 → `DANGER`, 8~14일째 → `WARNING`, 없음 → `SAFE`
+- 실행 설정 (`application.yml` 의 `app.forecast`): `python`(기본 `python`), `script`(기본 `../ai/src/predict_daily.py`, backend 폴더 기준), `demo`(true 면 `--demo`), `scheduler.enabled`(true 면 매일 새벽 3시 자동 실행, 기본 false). DB 비밀번호는 서버의 `DB_PASSWORD` 를 Python 에 넘겨준다
 
 관리자 상태 변경 시 자동으로 일어나는 일: 상태 이력(`order_status_history`) 기록, 배송 상태·배송 이력(`shipment_events`) 기록, 출고 시 실물재고 차감·운송장 번호 발급, 회수완료 시 재고 복구·환불.
 

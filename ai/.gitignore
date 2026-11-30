@@ -1,0 +1,18 @@
+# 가상환경 · 캐시
+.venv/
+__pycache__/
+*.pyc
+
+# DACON 원본 · 전처리 데이터 (용량 큼, 각자 내려받기). 폴더 유지용 .gitkeep 만 올림
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# 실험 결과표 · 그래프
+outputs/
+
+# 올라가야 하는 것 (명시): 학습된 모델 + 시연용 패턴
+!models/*.pt
+!models/model_config.json
+!data/demo/

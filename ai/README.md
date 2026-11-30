@@ -1,0 +1,44 @@
+# ai/ — 판매량 예측 AI (수요 예측)
+
+상품별 최근 판매 기록으로 **앞으로 14일 하루 판매량**을 예측해 `demand_forecasts` 테이블에 저장한다.
+모델은 **DLinear(28일) + Attention(56일, 달력) 앙상블**. 설계 · 실험 결과 · 테이블 · 계산 규칙은 [`docs/AI_FORECAST.md`](../docs/AI_FORECAST.md) 참고.
+
+## 폴더 구조
+```
+ai/
+├─ requirements.txt
+├─ models/              학습된 모델 (dlinear.pt, attention.pt, model_config.json) — git 에 포함
+├─ data/
+│  ├─ demo/             시연용 판매 패턴 (demo_patterns.npy) — git 에 포함
+│  ├─ raw/              DACON 원본 데이터 (git 제외, 재학습할 때만 필요)
+│  └─ processed/        전처리 결과 (git 제외)
+├─ results/             실험 결과 요약 (json · csv)
+└─ src/
+   ├─ predict_daily.py  매일 예측: 주문 기록 → 14일 예측 → DB 저장
+   ├─ train_final.py    최종 모델 학습 (models/ 에 저장)
+   ├─ preprocess.py     DACON 데이터 전처리
+   ├─ experiment.py     모델 코드 (DLinear, LSTM/GRU/Attention) · 실험 실행
+   ├─ config.py, dataset.py
+   ├─ research/         실험 기록 (exp13, exp14, 키워드 · 공휴일 비교 등)
+   └─ legacy/           예전 LSTM 코드 (참고용)
+```
+
+## 설치
+```bash
+cd ai
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## 실행
+예측만 할 때는 DACON 데이터가 필요 없다 (`models/*.pt` 사용). DB 는 `backend/.env` 와 같은 `DB_PASSWORD` 를 환경변수로 넣는다 (또는 `--db-url`, `FORECAST_DB_URL`).
+```bash
+python src/predict_daily.py --dry-run --demo   # 저장 없이 결과만 확인 (시연 패턴 사용)
+python src/predict_daily.py                    # DB 에 저장
+python src/predict_daily.py --csv sales.csv --out-csv forecast.csv   # DB 없이 CSV 로
+```
+재학습 (DACON 데이터를 `data/raw/` 에 넣은 뒤):
+```bash
+python src/preprocess.py && python src/train_final.py
+```
