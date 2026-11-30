@@ -35,6 +35,23 @@ docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.
 - 같은 이메일로 동시에 가입해도 500 이 아니라 409 (`SignupTest`)
 - 에러 응답은 항상 `{ "code": "...", "message": "..." }`
 
+## AI 수요 예측
+
+상품마다 최근 판매 기록을 보고 **앞으로 14일 동안 하루에 몇 개 팔릴지** 예측해서, 관리자 화면(`/admin/forecast`)에 품절 예상일과 보충 추천 수량을 보여준다.
+Python(`ai/src/predict_daily.py`)이 예측해 `demand_forecasts` 테이블에 저장하고, 백엔드가 재고와 합쳐 계산한다. 자세한 내용은 [`docs/AI_FORECAST.md`](docs/AI_FORECAST.md).
+
+**어떤 모델을 왜 골랐나**
+- DACON「LG Aimers 온라인 채널 제품 판매량 예측」데이터로 LSTM · GRU · Attention · DLinear 4종 × 20가지 조건을 3번씩 학습해 **검증 점수로** 비교했다.
+- 가장 좋은 것은 **DLinear(최근 28일)와 Attention(최근 56일 + 요일·주말·공휴일)의 평균(앙상블)**: 평소엔 DLinear, 명절 직후엔 Attention 이 강해서 서로 보완한다.
+- 쇼핑몰에는 대회의 브랜드 검색량(키워드) 데이터가 없으므로, 키워드 없이 동작하는 이 조합을 쓴다.
+
+| 방법 (상품 2,000개, 하루 평균 틀린 개수 · 낮을수록 좋음) | 검증 | 테스트 |
+|---|---|---|
+| AI 없이 최근 4주 평균 | 8.75 | 7.72 |
+| DLinear 28일 | 6.38 | 7.06 |
+| Attention 56일 (달력) | 6.46 | 7.26 |
+| **DLinear 28일 + Attention 56일 (달력) 평균** | **6.32** | **7.06** |
+
 ## 기술 스택
 
 | 구분 | 사용 기술 |
@@ -42,6 +59,7 @@ docs/      API.md(API 목록), ERD.md(테이블), DEMO.md(시연 순서), PLAN*.
 | 프론트엔드 | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4 |
 | 백엔드 | Java 21, Spring Boot 4.1, Spring Data JPA, Spring Security + JWT(jjwt 0.12), Bean Validation, Lombok, Gradle |
 | 데이터베이스 | PostgreSQL (실행), H2 메모리 DB (테스트 전용, PostgreSQL 호환 모드) |
+| AI 수요 예측 | Python, PyTorch (DLinear + LSTM·Attention), pandas, SQLAlchemy |
 
 ## 실행 방법
 
@@ -105,6 +123,7 @@ cd frontend && npx tsc --noEmit && npm run lint
 | `/tracking/{주문번호}` 배송 조회 | `/admin/orders` 주문 상태 변경 |
 | `/mypage` (orders, shipments, cancellations, returns, restock-alerts, profile, addresses) | `/admin/shipments` 배송 |
 | `/ai` AI 도우미 | `/admin/users` 회원, `/admin/analytics` 통계 |
+| | `/admin/forecast` AI 수요 예측 |
 
 ## 문서
 - [`docs/API.md`](docs/API.md) — REST API 목록과 요청·응답 예시
