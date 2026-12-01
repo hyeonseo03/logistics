@@ -1,0 +1,37 @@
+/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:68: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+계산 장치: cuda
+상품 15,890개 × 459일  (2022-01-01 ~ 2023-04-04)
+판매가 0인 날의 비율: 63.8 %
+/home/ubuntu/run_experiments.py:46: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  dow = dates.dayofweek.values
+비교에 쓰는 상품: 2000 개 · 공휴일 수: 25
+상품 하나당 학습 문제 46 개 → 92000 개
+4주 평균  검증 MAE 8.749 | 테스트 MAE 7.715
+DLinear 28일  학습할 숫자     812개
+LSTM         학습할 숫자  56,526개
+GRU          학습할 숫자  43,662개
+Attention    학습할 숫자  64,847개
+LSTM 56일               검증 6.634 | 테스트 7.301 | 흔들림 0.483 | 7초
+GRU 56일                검증 6.528 | 테스트 7.273 | 흔들림 0.103 | 7초
+Attention 56일          검증 6.621 | 테스트 7.415 | 흔들림 0.487 | 9초
+DLinear 56일            검증 6.379 | 테스트 7.106 | 흔들림 0.021 | 4초
+DLinear 28일            검증 6.382 | 테스트 7.065 | 흔들림 0.006 | 3초
+DLinear 28일 + Attention 56일: 검증 6.326 | 테스트 7.078
+DLinear 28일 + LSTM 56일: 검증 6.361 | 테스트 7.068
+DLinear 28일 + GRU 56일: 검증 6.351 | 테스트 7.082
+                            실험     검증    테스트    흔들림      초
+0  DLinear 28일 + Attention 56일  6.326  7.078    NaN    NaN
+1        DLinear 28일 + GRU 56일  6.351  7.082    NaN    NaN
+2       DLinear 28일 + LSTM 56일  6.361  7.068    NaN    NaN
+3                  DLinear 56일  6.379  7.106  0.021  3.754
+4                  DLinear 28일  6.382  7.065  0.006  3.330
+5                      GRU 56일  6.528  7.273  0.103  7.076
+6                Attention 56일  6.621  7.415  0.487  9.307
+7                     LSTM 56일  6.634  7.301  0.483  7.301
+8                   (참고) 4주 평균  8.749  7.715    NaN    NaN
+검증 1위: DLinear 28일 + Attention 56일  (검증 6.326, 테스트 7.078)
+모델 하나만 쓸 때 1위: DLinear 56일  (검증 6.379, 테스트 7.106)
+/home/ubuntu/run_experiments.py:175: UserWarning: Glyph 51068 (\N{HANGUL SYLLABLE IL}) missing from font(s) DejaVu Sans.
+  plt.figure(figsize=(8, 4)); plt.barh(t.실험, t.테스트); plt.gca().invert_yaxis(); plt.xlabel("test MAE (lower is better)"); plt.xlim(t.테스트.min() * 0.95, t.테스트.max() * 1.02); plt.savefig("results/fig2.png", dpi=120, bbox_inches="tight"); plt.close("all")
+내일 예측에 가장 큰 영향을 주는 과거 날 (큰 흐름): ['1일 전', '2일 전', '3일 전']

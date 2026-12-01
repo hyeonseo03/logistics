@@ -27,3 +27,16 @@ backend/uploads/
 # OS
 Thumbs.db
 .DS_Store
+
+# AWS 키
+*.pem
+*.ppk
+
+# DACON 원본 데이터
+ai/data/raw/
+ai/data/processed/
+train.csv
+sales.csv
+brand_keyword_cnt.csv
+product_info.csv
+sample_submission.csv
