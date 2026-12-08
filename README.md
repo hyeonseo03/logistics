@@ -126,7 +126,7 @@ cd backend && ./gradlew test              # 전체 테스트 (H2 사용, Postgre
 cd frontend && npm run lint && npm run build
 ```
 
-시연 순서는 [`docs/DEMO.md`](docs/DEMO.md) 를 보면 된다.
+시연 순서는 [`docs/DEMO.md`](docs/DEMO.md), EC2 서버 배포는 [`docs/DEPLOY.md`](docs/DEPLOY.md) 를 보면 된다.
 
 ## 환경변수
 

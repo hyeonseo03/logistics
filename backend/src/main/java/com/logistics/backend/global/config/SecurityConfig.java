@@ -4,6 +4,7 @@ import com.logistics.backend.global.security.JwtAuthenticationFilter;
 import com.logistics.backend.global.security.JwtTokenProvider;
 import com.logistics.backend.global.security.SecurityErrorHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -68,11 +69,15 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // 프론트엔드(Next.js 개발 서버, localhost:3000)에서 /api/** 를 호출할 수 있게 허용한다
+    // 프론트엔드 주소에서 /api/** 를 호출할 수 있게 허용한다
+    // 허용 주소는 application.yml 의 app.cors.allowed-origins (쉼표로 여러 개, 기본 http://localhost:3000)
+    //   배포 예: backend/.env 에 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://13.125.0.10
+    //   (Next.js 가 /api 를 넘겨줄 때도 브라우저의 Origin(서버 주소)이 그대로 오므로 서버 주소를 꼭 넣는다)
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:3000}") List<String> allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:3000"));
+        config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

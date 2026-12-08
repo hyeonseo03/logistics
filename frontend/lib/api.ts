@@ -55,6 +55,8 @@ import {
 // ───────── 공통: 백엔드 호출 ─────────
 
 // 백엔드 주소. .env.local 의 NEXT_PUBLIC_API_URL 값을 쓰고, 없으면 localhost:8080
+// 빈 문자열("")이면 "/api/..." · "/uploads/..." 상대 경로가 된다 → 배포 때 Next.js 서버가 백엔드로 넘겨준다 (next.config.ts rewrites)
+// (?? 는 값이 없을 때만 기본값을 쓰므로 빈 문자열은 그대로 남는다)
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 // 로그인 토큰(JWT)을 브라우저 localStorage 에 저장해 두고, 요청마다 Authorization 헤더로 보낸다

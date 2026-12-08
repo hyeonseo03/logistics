@@ -35,6 +35,8 @@ jwt:
   expiration-seconds: 86400      # 로그인 토큰 유효 시간 (24시간)
 
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}   # 프론트 주소 (쉼표로 여러 개). 배포 때는 .env 에 서버 주소 추가 (docs/DEPLOY.md)
   admin:
     email: ${ADMIN_EMAIL:}       # 비어 있으면 관리자 계정을 만들지 않는다
     password: ${ADMIN_PASSWORD:}
