@@ -49,6 +49,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     // 지연 주문: 진행 중인데 기준 시각보다 먼저 주문된 것
     long countByStatusInAndCreatedAtBefore(Collection<OrderStatus> statuses, LocalDateTime before);
 
+    // 이 회원들의 가장 최근 주문 시각 (주문이 없으면 null). 시연용 과거 판매 기록을 어제까지 채울 때 쓴다
+    @Query("select max(o.createdAt) from Order o where o.user.id in :userIds")
+    LocalDateTime findLatestCreatedAtByUserIds(Collection<Long> userIds);
+
     // 회원별 주문 수 (관리자 회원 목록)
     @Query("select new com.logistics.backend.order.dto.UserOrderCount(o.user.id, count(o))"
             + " from Order o where o.user.id in :userIds group by o.user.id")

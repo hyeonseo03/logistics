@@ -8,6 +8,7 @@ import com.logistics.backend.order.dto.CreateOrderRequest;
 import com.logistics.backend.order.dto.OrderResponse;
 import com.logistics.backend.order.entity.OrderStatus;
 import com.logistics.backend.order.entity.PaymentMethod;
+import com.logistics.backend.order.repository.OrderRepository;
 import com.logistics.backend.order.service.OrderService;
 import com.logistics.backend.order.service.OrderTransitionService;
 import com.logistics.backend.product.entity.Product;
@@ -45,7 +46,7 @@ import java.util.UUID;
 // 판매 수량은 ai/src/make_shop_history.py 가 DACON 판매 패턴을 쇼핑몰 규모로 줄여 만든 CSV(slot,days_ago,quantity)에서 읽는다.
 //   slot 0 = id 가 가장 작은 상품, slot 1 = 그다음 상품 ...
 // 실행 방법: 서버 실행 인자에 --app.demo-history.file=../ai/data/processed/shop_history.csv
-//   (값이 비어 있으면 아무것도 하지 않는다. 이미 만들었으면 다시 만들지 않는다)
+//   (값이 비어 있으면 아무것도 하지 않는다. 이미 만들었으면 마지막 날 다음 날부터 어제까지 빈 날만 채운다)
 //
 // 주문은 샘플 주문처럼 실제 서비스(OrderService, OrderTransitionService)를 그대로 거쳐 만든다 → 결제·배송·이력이 맞춰진다.
 // 주문을 만드는 동안만 재고를 넉넉히 늘려 두었다가, 끝나면 원래 재고 숫자로 되돌린다 (지금 재고에는 영향 없음)
@@ -71,6 +72,7 @@ public class DemoHistoryInitializer implements CommandLineRunner {
     private final String historyFile;
     private final OrderService orderService;
     private final OrderTransitionService transitionService;
+    private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final InventoryRepository inventoryRepository;
     private final CartItemRepository cartItemRepository;
@@ -80,12 +82,13 @@ public class DemoHistoryInitializer implements CommandLineRunner {
 
     public DemoHistoryInitializer(@Value("${app.demo-history.file:}") String historyFile,
                                   OrderService orderService, OrderTransitionService transitionService,
-                                  ProductRepository productRepository, InventoryRepository inventoryRepository,
+                                  OrderRepository orderRepository, ProductRepository productRepository, InventoryRepository inventoryRepository,
                                   CartItemRepository cartItemRepository, UserRepository userRepository,
                                   UserAddressRepository addressRepository, PasswordEncoder passwordEncoder) {
         this.historyFile = historyFile;
         this.orderService = orderService;
         this.transitionService = transitionService;
+        this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.inventoryRepository = inventoryRepository;
         this.cartItemRepository = cartItemRepository;
@@ -103,10 +106,6 @@ public class DemoHistoryInitializer implements CommandLineRunner {
         if (historyFile.isBlank()) {
             return; // 설정하지 않으면 실행하지 않는다 (평소·테스트)
         }
-        if (userRepository.findByEmail(CUSTOMER_EMAIL.formatted(1)).isPresent()) {
-            log.info("과거 판매 기록은 이미 만들어져 있어 건너뜁니다.");
-            return;
-        }
         List<Sale> sales;
         try {
             sales = readCsv(Path.of(historyFile));
@@ -115,8 +114,22 @@ public class DemoHistoryInitializer implements CommandLineRunner {
             return;
         }
 
-        List<Product> products = productRepository.findAll(Sort.by("id"));
         List<User> customers = createCustomers();
+
+        // 이미 만든 기록이 있으면, 마지막 날 다음 날부터 어제까지 빈 날만 채운다 (시연 날 다시 실행하면 어제까지 이어진다)
+        //   빈 날은 CSV 의 최근 며칠 패턴을 그대로 쓴다 (days_ago 가 같은 줄)
+        LocalDate lastDay = lastHistoryDay(customers);
+        if (lastDay != null) {
+            LocalDate today = LocalDate.now();
+            sales = sales.stream().filter(sale -> today.minusDays(sale.daysAgo()).isAfter(lastDay)).toList();
+            if (sales.isEmpty()) {
+                log.info("과거 판매 기록이 이미 어제까지 있어 건너뜁니다 (마지막 날 {}).", lastDay);
+                return;
+            }
+            log.info("과거 판매 기록의 마지막 날이 {} 라서, 그다음 날부터 어제까지 채웁니다.", lastDay);
+        }
+
+        List<Product> products = productRepository.findAll(Sort.by("id"));
         Map<Long, Integer> originalStock = increaseStockTemporarily();
         try {
             int created = createOrders(sales, products, customers);
@@ -219,6 +232,13 @@ public class DemoHistoryInitializer implements CommandLineRunner {
             users.add(user);
         }
         return users;
+    }
+
+    // 과거 판매 기록 고객들의 가장 최근 주문 날짜 (아직 없으면 null)
+    private LocalDate lastHistoryDay(List<User> customers) {
+        List<Long> ids = customers.stream().map(User::getId).toList();
+        LocalDateTime latest = orderRepository.findLatestCreatedAtByUserIds(ids);
+        return latest == null ? null : latest.toLocalDate();
     }
 
     private Long addressIdOf(User user) {

@@ -49,7 +49,7 @@ pip install -r requirements.txt
 # DACON train.csv → 쇼핑몰 규모 판매 기록 (ai/data/processed/shop_history.csv, git 제외)
 python src/make_shop_history.py --train "DACON train.csv 경로"
 ```
-백엔드를 한 번 이렇게 실행하면 과거 주문(배송완료, 약 1,500건)이 만들어진다. 이미 만들었으면 건너뛰고, 지금 재고 숫자는 바뀌지 않는다
+백엔드를 한 번 이렇게 실행하면 과거 주문(배송완료, 약 1,500건)이 만들어진다. 이미 만들었으면 마지막 날 다음 날부터 어제까지 빈 날만 채운다 (**시연 당일 이 명령으로 한 번 실행 → 예측 실행** 순서로 하면 최근 판매가 끊기지 않는다). 지금 재고 숫자는 바뀌지 않는다
 ```powershell
 cd backend
 .\gradlew.bat bootRun --args="--app.demo-history.file=../ai/data/processed/shop_history.csv"
