@@ -47,15 +47,18 @@ Python(`ai/src/predict_daily.py`)이 예측해 `demand_forecasts` 테이블에 �
 
 **어떤 모델을 왜 골랐나**
 - DACON「LG Aimers 온라인 채널 제품 판매량 예측」데이터로 LSTM · GRU · Attention · DLinear 4종 × 20가지 조건을 3번씩 학습해 **검증 점수로** 비교했다.
-- 가장 좋은 것은 **DLinear(최근 28일)와 Attention(최근 56일 + 요일·주말·공휴일)의 평균(앙상블)**: 평소엔 DLinear, 명절 직후엔 Attention 이 강해서 서로 보완한다.
-- 쇼핑몰에는 대회의 브랜드 검색량(키워드) 데이터가 없으므로, 키워드 없이 동작하는 이 조합을 쓴다.
+- 이어서 DLinear 이후 나온 최신 모델 PatchTST · TSMixer · iTransformer 와 트리 모델 LightGBM 을 같은 조건으로 추가 비교했다 (`ai/experiments/exp15_new_models.py`).
+- 가장 좋은 것은 **PatchTST(최근 56일 판매량, 7일씩 8조각)**. 다른 모델과 앙상블해도 개선이 1% 미만이라 단독으로 쓴다. 판매량만 쓰므로 쇼핑몰 주문 기록만으로 동작한다.
 
 | 방법 (상품 2,000개, 하루 평균 틀린 개수 · 낮을수록 좋음) | 검증 | 테스트 |
 |---|---|---|
 | AI 없이 최근 4주 평균 | 8.75 | 7.72 |
 | DLinear 28일 | 6.38 | 7.06 |
-| Attention 56일 (달력) | 6.46 | 7.26 |
-| **DLinear 28일 + Attention 56일 (달력) 평균** | **6.32** | **7.06** |
+| 이전 최종: DLinear 28일 + Attention 56일 (달력) 평균 | 6.32 | 7.06 |
+| TSMixer 56일 (2023) | 6.29 | 6.85 |
+| **PatchTST 56일 (2023) · 최종** | **6.17** | **6.74** |
+
+전체 15,890개 상품 테스트: 4주 평균 11.07 → DLinear 10.15 → 이전 최종 10.00 → **PatchTST 9.55**
 
 ## 기술 스택
 
@@ -64,7 +67,7 @@ Python(`ai/src/predict_daily.py`)이 예측해 `demand_forecasts` 테이블에 �
 | 프론트엔드 | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4 |
 | 백엔드 | Java 21, Spring Boot 4.1, Spring Data JPA, Spring Security + JWT(jjwt 0.12), Bean Validation, Lombok, Gradle |
 | 데이터베이스 | PostgreSQL (실행), H2 메모리 DB (테스트 전용, PostgreSQL 호환 모드) |
-| AI 수요 예측 | Python, PyTorch (DLinear + LSTM·Attention), pandas, SQLAlchemy |
+| AI 수요 예측 | Python, PyTorch (PatchTST · DLinear · LSTM 등 비교), LightGBM, pandas, SQLAlchemy |
 
 ## 실행 방법
 
@@ -108,7 +111,13 @@ $env:DB_PASSWORD = "backend/.env 의 값"
 python src/predict_daily.py            # 상품 × 14일 예측을 demand_forecasts 에 저장
 ```
 - 과거 판매 기록은 백엔드를 `--app.demo-history.file=../ai/data/processed/shop_history.csv` 인자로 한 번 실행하면 최근 90일 주문(배송완료)으로 들어간다 (DACON 판매 패턴을 쇼핑몰 규모로 줄인 것, 지금 재고는 그대로)
-- 그 뒤 관리자 화면 `/admin/forecast` 에서 확인한다. 화면의 [예측 다시 실행] 버튼을 쓰려면 백엔드 실행 인자에 `--app.forecast.python=../ai/.venv/Scripts/python.exe` 를 넣는다 (매일 새벽 자동 실행은 `--app.forecast.scheduler.enabled=true`).
+- 그 뒤 관리자 화면 `/admin/forecast` 에서 확인한다. 화면의 [예측 다시 실행] 버튼을 쓰려면 백엔드가 가상환경 파이썬을 쓰도록 설정한다 (매일 새벽 자동 실행은 `--app.forecast.scheduler.enabled=true`).
+```powershell
+cd backend
+$env:APP_FORECAST_PYTHON = "C:\logistics\ai\.venv\Scripts\python.exe"   # 이 터미널에서만 유효
+.\gradlew.bat bootRun
+```
+  실행 인자 `--app.forecast.python=../ai/.venv/Scripts/python.exe` 로 넣어도 같다.
 자세한 내용은 [`ai/README.md`](ai/README.md).
 
 ### 5. 테스트

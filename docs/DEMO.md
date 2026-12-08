@@ -60,13 +60,19 @@ cd backend
 | 1 | 터미널 `backend` | 백엔드 실행 (`gradlew.bat bootRun`) | 서버가 켜지며 `demand_forecasts` 테이블이 만들어진다 |
 | 2 | 터미널 `ai` (가상환경 켠 상태) | `$env:DB_PASSWORD = "backend/.env 의 값"` → `python src/predict_daily.py` | 상품별 14일 예상 판매 합계가 출력되고 마지막 줄 "demand_forecasts 에 N행 저장" |
 | 3 | `/login` (관리자 계정) | 관리자 로그인 → `/admin` 대시보드 | **"품절 위험 상품 (AI 예측) N개"** 카드 → 누르면 수요 예측 화면. 통계 화면에도 최근 판매가 보인다 |
-| 4 | `/admin/forecast` (메뉴 [수요 예측]) | 기준일 · 모델 이름(`dlinear+attention`), 위험 / 주의 / 여유 카드, 상태 필터 확인 | 표가 위험 → 주의 → 여유 순, 품절 예상일 `D-3 (12/6)`, 보충 추천 수량 |
+| 4 | `/admin/forecast` (메뉴 [수요 예측]) | 기준일 · 모델 이름(`patchtst`), 위험 / 주의 / 여유 카드, 상태 필터 확인 | 화면의 모델 이름이 `patchtst` 로 보인다. 표가 위험 → 주의 → 여유 순, 품절 예상일 `D-3 (12/6)`, 보충 추천 수량 |
 | 5 | `/admin/forecast` | **위험(빨강)** 상품 한 줄 클릭 | 아래 그래프: 최근 28일 실제 판매(회색) + 앞으로 14일 예측(파랑), 사이에 빨간 "오늘" 선. 막대에 마우스를 올리면 숫자 |
 | 6 | `/admin/products?tab=inventory` (상품·재고 → 재고 탭) | 그 상품의 물류센터 칸 [조정] → 표의 **보충 추천 수량 이상** 늘려서 저장 | 판매 가능 재고 증가 |
 | 7 | `/admin/forecast` 새로고침 | 같은 상품 찾기 (필터 [전체]) | 상태가 **위험 → 여유**(또는 주의)로 바뀌고 보충 추천이 0 (`-`). 예측은 그대로, 재고만 바뀌어도 매번 다시 계산된다 |
 
 추가로 보여주면 좋은 것
-- [예측 다시 실행] 버튼: 서버가 Python 을 직접 실행 (최대 3분). 백엔드 실행 인자에 `--app.forecast.python=../ai/.venv/Scripts/python.exe` 를 넣어야 한다
+- [예측 다시 실행] 버튼: 서버가 Python 을 직접 실행 (최대 3분). 백엔드가 가상환경 파이썬을 쓰도록 설정해야 한다:
+  ```powershell
+  cd backend
+  $env:APP_FORECAST_PYTHON = "C:\logistics\ai\.venv\Scripts\python.exe"
+  .\gradlew.bat bootRun
+  ```
+  (또는 실행 인자 `--app.forecast.python=../ai/.venv/Scripts/python.exe`)
 - 과거 주문 없이 해 보려면 `python src/predict_daily.py --demo` (기록이 부족한 상품에 대회 패턴을 원래 규모 그대로 빌려 써서 숫자가 크게 나온다)
 - 매일 새벽 3시 자동 실행: `app.forecast.scheduler.enabled: true`
 - 예측을 한 번도 안 돌렸으면 "아직 예측 결과가 없습니다" 안내 (에러 아님)

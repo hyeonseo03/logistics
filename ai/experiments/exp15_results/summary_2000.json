@@ -1,0 +1,296 @@
+{
+ "base": {
+  "val": 8.748695373535156,
+  "test": 7.714932441711426
+ },
+ "single": [
+  {
+   "config": "patchtst_56",
+   "val": 6.1656,
+   "test": 6.7414,
+   "vmin": 6.1383,
+   "vmax": 6.2097,
+   "tmin": 6.6846,
+   "tmax": 6.7752,
+   "params": 75150,
+   "sec": 86.8667,
+   "n": 3,
+   "val_spread": 0.0714,
+   "test_spread": 0.0906
+  },
+  {
+   "config": "patchtst_28",
+   "val": 6.2589,
+   "test": 6.7642,
+   "vmin": 6.2526,
+   "vmax": 6.2689,
+   "tmin": 6.7286,
+   "tmax": 6.7955,
+   "params": 71310,
+   "sec": 56.4,
+   "n": 3,
+   "val_spread": 0.0163,
+   "test_spread": 0.0669
+  },
+  {
+   "config": "tsmixer_56_cal",
+   "val": 6.2942,
+   "test": 6.8467,
+   "vmin": 6.2359,
+   "vmax": 6.3406,
+   "tmin": 6.8002,
+   "tmax": 6.8975,
+   "params": 8640,
+   "sec": 112.9333,
+   "n": 3,
+   "val_spread": 0.1047,
+   "test_spread": 0.0973
+  },
+  {
+   "config": "itrans_56_cal",
+   "val": 6.3476,
+   "test": 6.9901,
+   "vmin": 6.3036,
+   "vmax": 6.4309,
+   "tmin": 6.9543,
+   "tmax": 7.0571,
+   "params": 71502,
+   "sec": 51.6667,
+   "n": 3,
+   "val_spread": 0.1273,
+   "test_spread": 0.1028
+  },
+  {
+   "config": "lgbm_28_cal",
+   "val": 6.3629,
+   "test": 6.9947,
+   "vmin": 6.3527,
+   "vmax": 6.3753,
+   "tmin": 6.975,
+   "tmax": 7.013,
+   "params": 99,
+   "sec": 17.4,
+   "n": 3,
+   "val_spread": 0.0226,
+   "test_spread": 0.038
+  },
+  {
+   "config": "dlinear_28",
+   "val": 6.3804,
+   "test": 7.0624,
+   "vmin": 6.3771,
+   "vmax": 6.384,
+   "tmin": 7.0592,
+   "tmax": 7.065,
+   "params": 812,
+   "sec": 3.4,
+   "n": 3,
+   "val_spread": 0.0069,
+   "test_spread": 0.0058
+  },
+  {
+   "config": "nlinear_28",
+   "val": 6.4368,
+   "test": 7.0289,
+   "vmin": 6.4278,
+   "vmax": 6.4419,
+   "tmin": 7.0206,
+   "tmax": 7.044,
+   "params": 406,
+   "sec": 1.5333,
+   "n": 3,
+   "val_spread": 0.0141,
+   "test_spread": 0.0234
+  },
+  {
+   "config": "attn_56_cal",
+   "val": 6.5871,
+   "test": 7.3671,
+   "vmin": 6.4787,
+   "vmax": 6.8003,
+   "tmin": 7.1838,
+   "tmax": 7.6719,
+   "params": 64847,
+   "sec": 140.2333,
+   "n": 3,
+   "val_spread": 0.3216,
+   "test_spread": 0.4881
+  }
+ ],
+ "ens": [
+  {
+   "config": "patchtst_56 + patchtst_28",
+   "val": 6.1535,
+   "test": 6.715
+  },
+  {
+   "config": "patchtst_56 + tsmixer_56_cal",
+   "val": 6.1555,
+   "test": 6.7304
+  },
+  {
+   "config": "patchtst_56 + lgbm_28_cal",
+   "val": 6.1686,
+   "test": 6.7808
+  },
+  {
+   "config": "patchtst_56 + itrans_56_cal",
+   "val": 6.1766,
+   "test": 6.8042
+  },
+  {
+   "config": "patchtst_56 + dlinear_28",
+   "val": 6.1842,
+   "test": 6.8396
+  },
+  {
+   "config": "patchtst_28 + tsmixer_56_cal",
+   "val": 6.1967,
+   "test": 6.7551
+  },
+  {
+   "config": "patchtst_56 + nlinear_28",
+   "val": 6.2011,
+   "test": 6.8144
+  },
+  {
+   "config": "patchtst_56 + attn_56_cal",
+   "val": 6.2114,
+   "test": 6.8901
+  },
+  {
+   "config": "tsmixer_56_cal + lgbm_28_cal",
+   "val": 6.2114,
+   "test": 6.8348
+  },
+  {
+   "config": "patchtst_28 + lgbm_28_cal",
+   "val": 6.2234,
+   "test": 6.7937
+  },
+  {
+   "config": "tsmixer_56_cal + itrans_56_cal",
+   "val": 6.2308,
+   "test": 6.8575
+  },
+  {
+   "config": "tsmixer_56_cal + dlinear_28",
+   "val": 6.2422,
+   "test": 6.8981
+  },
+  {
+   "config": "patchtst_28 + attn_56_cal",
+   "val": 6.2465,
+   "test": 6.9071
+  },
+  {
+   "config": "patchtst_28 + itrans_56_cal",
+   "val": 6.2515,
+   "test": 6.8231
+  },
+  {
+   "config": "tsmixer_56_cal + attn_56_cal",
+   "val": 6.255,
+   "test": 6.9479
+  },
+  {
+   "config": "itrans_56_cal + lgbm_28_cal",
+   "val": 6.2599,
+   "test": 6.8938
+  },
+  {
+   "config": "tsmixer_56_cal + nlinear_28",
+   "val": 6.2633,
+   "test": 6.8785
+  },
+  {
+   "config": "patchtst_28 + dlinear_28",
+   "val": 6.2716,
+   "test": 6.8616
+  },
+  {
+   "config": "lgbm_28_cal + dlinear_28",
+   "val": 6.2885,
+   "test": 6.9345
+  },
+  {
+   "config": "lgbm_28_cal + nlinear_28",
+   "val": 6.2907,
+   "test": 6.895
+  },
+  {
+   "config": "itrans_56_cal + attn_56_cal",
+   "val": 6.3039,
+   "test": 6.999
+  },
+  {
+   "config": "patchtst_28 + nlinear_28",
+   "val": 6.3043,
+   "test": 6.8421
+  },
+  {
+   "config": "itrans_56_cal + dlinear_28",
+   "val": 6.3081,
+   "test": 6.9707
+  },
+  {
+   "config": "nlinear_28 + attn_56_cal",
+   "val": 6.3095,
+   "test": 7.0156
+  },
+  {
+   "config": "dlinear_28 + attn_56_cal",
+   "val": 6.3199,
+   "test": 7.0628
+  },
+  {
+   "config": "itrans_56_cal + nlinear_28",
+   "val": 6.331,
+   "test": 6.9566
+  },
+  {
+   "config": "lgbm_28_cal + attn_56_cal",
+   "val": 6.3559,
+   "test": 7.0545
+  },
+  {
+   "config": "dlinear_28 + nlinear_28",
+   "val": 6.3912,
+   "test": 7.0336
+  }
+ ],
+ "weeks": {
+  "patchtst_56": [
+   6.7083234786987305,
+   6.713717460632324
+  ],
+  "patchtst_28": [
+   6.747515678405762,
+   6.757089138031006
+  ],
+  "tsmixer_56_cal": [
+   6.859777927398682,
+   6.754400730133057
+  ],
+  "itrans_56_cal": [
+   6.975611686706543,
+   6.910123348236084
+  ],
+  "lgbm_28_cal": [
+   7.026663404196077,
+   6.951316524698735
+  ],
+  "dlinear_28": [
+   7.3528571128845215,
+   6.768122673034668
+  ],
+  "nlinear_28": [
+   7.244388580322266,
+   6.808313846588135
+  ],
+  "attn_56_cal": [
+   7.198378562927246,
+   7.314428806304932
+  ]
+ }
+}

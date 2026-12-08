@@ -78,7 +78,7 @@ class ForecastFlowTest {
         mockMvc.perform(get("/api/admin/forecasts").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.baseDate").value(base.toString()))
-                .andExpect(jsonPath("$.modelName").value("dlinear+attention"))
+                .andExpect(jsonPath("$.modelName").value("patchtst"))
                 .andExpect(jsonPath("$.items.length()").value(4))
                 // 정렬: 위험 → 주의(품절 예상일 빠른 순) → 여유
                 .andExpect(jsonPath("$.items[0].productId").value(danger.getId()))
@@ -162,7 +162,7 @@ class ForecastFlowTest {
     private void saveForecast(Product product, LocalDate base, double daily) {
         List<DemandForecast> rows = new ArrayList<>();
         for (int i = 0; i < 14; i++) {
-            rows.add(new DemandForecast(product, base, base.plusDays(i), daily, "dlinear+attention", LocalDateTime.now()));
+            rows.add(new DemandForecast(product, base, base.plusDays(i), daily, "patchtst", LocalDateTime.now()));
         }
         forecastRepository.saveAll(rows);
     }

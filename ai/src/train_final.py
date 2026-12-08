@@ -1,12 +1,13 @@
-"""최종 모델 학습: DLinear(28일) + Attention(56일 · 달력 정보) → 쇼핑몰 예측에 사용
+"""최종 모델 학습: PatchTST(최근 56일 판매량) → 쇼핑몰 예측에 사용
 
-실험(src/research/exp14.py)에서 고른 조합을 전체 15,890개 상품으로 한 번씩 학습해 models/ 에 저장한다.
+실험(experiments/exp15_new_models.py)에서 가장 좋았던 PatchTST 56일을 전체 15,890개 상품으로 학습해 models/ 에 저장한다.
+  (이전 최종 모델: DLinear 28일 + Attention 56일 앙상블 → 검증 6.320 / 테스트 7.063, PatchTST 56일 → 6.166 / 6.741)
   - 학습 기간: 2022-01-01 ~ 2023-01-25 (가장 최근까지 사용)
   - 검증 기간: 2023-01-26 ~ 02-22 (검증 점수가 3번 연속 안 좋아지면 멈추고, 가장 좋았던 순간을 저장)
-  - 쇼핑몰에는 브랜드 검색량(키워드) 데이터가 없어서 Attention은 '판매량 + 달력(요일·주말·공휴일)'만 쓴다
+  - 판매량만 쓰므로 쇼핑몰 주문 기록만으로 동작한다 (브랜드 검색량 · 달력 정보 불필요)
 
 실행: python src/preprocess.py  (처음 한 번)
-      python src/train_final.py  →  models/dlinear.pt, models/attention.pt, models/model_config.json
+      python src/train_final.py  →  models/patchtst.pt, models/model_config.json
 """
 import copy, json, time
 import numpy as np, torch
@@ -16,20 +17,17 @@ import experiment as E
 
 TRAIN_END, VAL_START = "2023-01-25", "2023-01-26"
 SPECS = {
-    "dlinear":   dict(kind="dlinear", days=28, features=["sales"]),
-    "attention": dict(kind="attn",    days=56, features=["sales", "dow_sin", "dow_cos", "weekend", "holiday"]),
+    "patchtst": dict(kind="patchtst", days=56, features=["sales"]),
 }
 
 
 def build_x(data, spec):
-    if spec["kind"] == "dlinear":
-        return data["scaled"][..., None].astype(np.float32)
-    n, t = data["scaled"].shape
-    return np.concatenate([data["scaled"][..., None], np.broadcast_to(data["day_feat"][None], (n, t, 4))], 2).astype(np.float32)
+    """PatchTST 는 판매량만 쓴다 (달력 정보 없음)"""
+    return data["scaled"][..., None].astype(np.float32)
 
 
 def make(spec, n_feat):
-    return E.DLinear(spec["days"]) if spec["kind"] == "dlinear" else E.RNNModel(n_feat, "attn", 64, 2)
+    return E.PatchTST(spec["days"])
 
 
 def train(data, name, spec, seed=1):
@@ -68,8 +66,7 @@ def main():
     info = {}
     for name, spec in SPECS.items():
         info[name] = {**spec, **train(data, name, spec)}
-    cfg = {"output_days": C.OUTPUT_DAYS, "ensemble": "dlinear 와 attention 예측의 평균", "train_end": TRAIN_END, "models": info,
-           "day_features": "dow_sin = sin(2π·요일/7), dow_cos = cos(2π·요일/7), weekend = 토·일, holiday = 한국 공휴일 (요일: 월=0)",
+    cfg = {"output_days": C.OUTPUT_DAYS, "model": "patchtst (단독, 앙상블 없음)", "train_end": TRAIN_END, "models": info,
            "scaling": "log1p(판매량) 후 상품마다 평균을 빼고 표준편차로 나눔"}
     (C.MODELS / "model_config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
     print(json.dumps(cfg, ensure_ascii=False, indent=2))

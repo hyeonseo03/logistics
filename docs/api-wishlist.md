@@ -234,7 +234,7 @@
 
 ## 관리자 수요 예측 (`/admin/forecast`)
 
-AI(DLinear + Attention 앙상블)가 상품별로 앞으로 14일 판매량을 예측한 결과를 재고와 합쳐 보여준다. 자세한 설계는 [`../../docs/AI_FORECAST.md`](../../docs/AI_FORECAST.md)
+AI(PatchTST)가 상품별로 앞으로 14일 판매량을 예측한 결과를 재고와 합쳐 보여준다. 자세한 설계는 [`../../docs/AI_FORECAST.md`](../../docs/AI_FORECAST.md)
 
 ### 화면에 보여주는 것
 - 위: 기준일 · 모델 이름, 요약 카드 3개(위험 / 주의 / 여유 상품 수), [예측 다시 실행] 버튼 (실행 중엔 비활성 + 토스트, 최대 3분)

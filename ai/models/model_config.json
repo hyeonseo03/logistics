@@ -1,35 +1,19 @@
 {
   "output_days": 14,
-  "ensemble": "dlinear 와 attention 예측의 평균",
+  "model": "patchtst (단독, 앙상블 없음)",
   "train_end": "2023-01-25",
   "models": {
-    "dlinear": {
-      "kind": "dlinear",
-      "days": 28,
+    "patchtst": {
+      "kind": "patchtst",
+      "days": 56,
       "features": [
         "sales"
       ],
-      "best_val_loss": 0.5022,
-      "epochs": 7,
-      "seconds": 25,
-      "params": 812
-    },
-    "attention": {
-      "kind": "attn",
-      "days": 56,
-      "features": [
-        "sales",
-        "dow_sin",
-        "dow_cos",
-        "weekend",
-        "holiday"
-      ],
-      "best_val_loss": 0.4773,
+      "best_val_loss": 0.47,
       "epochs": 5,
-      "seconds": 1435,
-      "params": 64847
+      "seconds": 348,
+      "params": 75150
     }
   },
-  "day_features": "dow_sin = sin(2π·요일/7), dow_cos = cos(2π·요일/7), weekend = 토·일, holiday = 한국 공휴일 (요일: 월=0)",
   "scaling": "log1p(판매량) 후 상품마다 평균을 빼고 표준편차로 나눔"
 }

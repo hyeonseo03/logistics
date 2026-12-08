@@ -81,7 +81,7 @@ erDiagram
         date base_date "예측 기준일, IDX(base_date, product_id)"
         date forecast_date "base_date ~ +13"
         double predicted_quantity "예상 판매 개수"
-        varchar model_name "dlinear+attention"
+        varchar model_name "patchtst"
         timestamp created_at
     }
     cart_items {

@@ -355,7 +355,7 @@ AI 수요 예측 ([`AI_FORECAST.md`](AI_FORECAST.md))
 ```jsonc
 // GET /api/admin/forecasts
 {
-  "baseDate": "2026-12-01", "modelName": "dlinear+attention",
+  "baseDate": "2026-12-01", "modelName": "patchtst",
   "items": [
     { "productId": 3, "productName": "제주 감귤 3kg", "imageUrl": "/uploads/products/3.jpg",
       "availableStock": 10, "forecast7Days": 14.0, "forecast14Days": 28.0,

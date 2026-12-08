@@ -1,9 +1,9 @@
-"""매일 판매량 예측: 쇼핑몰 주문 기록 → DLinear + Attention 앙상블 → demand_forecasts 테이블
+"""매일 판매량 예측: 쇼핑몰 주문 기록 → PatchTST → demand_forecasts 테이블
 
 흐름
   1) 주문 기록 읽기: orders + order_items 에서 상품별 · 날짜별 판매 개수 (취소 · 회수완료 주문은 제외)
   2) 상품마다 최근 기록을 하루 단위로 정리 (판매 없는 날은 0)
-  3) DLinear(최근 28일) 와 Attention(최근 56일 + 요일 · 주말 · 공휴일) 로 다음 14일 예측 → 두 예측의 평균
+  3) PatchTST(최근 56일 판매량, 7일씩 8조각) 로 다음 14일 예측
   4) demand_forecasts 테이블에 저장 (같은 기준일 예측은 지우고 새로 저장 → 여러 번 실행해도 안전)
 
 실행 예
@@ -18,7 +18,7 @@ import numpy as np, pandas as pd, torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import experiment as E  # DLinear, RNNModel (학습 때와 같은 모델 코드)
+import experiment as E  # PatchTST (학습 때와 같은 모델 코드)
 
 H = 14
 HISTORY_DAYS = 365           # 정규화(평균 · 표준편차)에 쓰는 과거 기간
@@ -41,23 +41,11 @@ CREATE TABLE IF NOT EXISTS demand_forecasts (
 )"""
 
 
-def day_features(dates):
-    """학습 때와 같은 달력 정보: 요일 sin · cos, 주말, 공휴일 (요일: 월=0)"""
-    try:
-        import holidays
-        kr = holidays.KR(years=sorted({d.year for d in dates}))
-        is_hol = [d in kr for d in dates]
-    except ImportError:
-        is_hol = [False] * len(dates)
-    dow = np.array([d.weekday() for d in dates])
-    return np.stack([np.sin(2 * np.pi * dow / 7), np.cos(2 * np.pi * dow / 7), (dow >= 5), np.array(is_hol)], 1).astype(np.float32)
-
-
-def load_models():
+def load_model():
     cfg = json.loads((ROOT / "models" / "model_config.json").read_text(encoding="utf-8"))  # 한국어 윈도우 기본(cp949)으로 읽으면 한글에서 깨진다
-    dl = E.DLinear(cfg["models"]["dlinear"]["days"]); dl.load_state_dict(torch.load(ROOT / "models" / "dlinear.pt")); dl.eval()
-    at = E.RNNModel(5, "attn", 64, 2); at.load_state_dict(torch.load(ROOT / "models" / "attention.pt")); at.eval()
-    return dl, at, cfg
+    days = cfg["models"]["patchtst"]["days"]
+    net = E.PatchTST(days); net.load_state_dict(torch.load(ROOT / "models" / "patchtst.pt")); net.eval()
+    return net, days
 
 
 def demo_history(product_ids, n_days):
@@ -68,8 +56,8 @@ def demo_history(product_ids, n_days):
 
 
 def predict(sales, product_ids, today, demo=False):
-    """sales: DataFrame(product_id, date, quantity) → DataFrame(product_id, forecast_date, dlinear, attention, predicted_quantity)"""
-    dl, at, _ = load_models()
+    """sales: DataFrame(product_id, date, quantity) → DataFrame(product_id, forecast_date, predicted_quantity)"""
+    net, days = load_model()
     dates = [today - dt.timedelta(days=i) for i in range(HISTORY_DAYS, 0, -1)]          # 어제까지 365일
     col = {d: i for i, d in enumerate(dates)}; row = {p: i for i, p in enumerate(product_ids)}
     Q = np.zeros((len(product_ids), len(dates)), np.float32)
@@ -85,20 +73,16 @@ def predict(sales, product_ids, today, demo=False):
         if len(nz):
             seg = lq[i, nz[0]:]; mean[i] = seg.mean(); std[i] = seg.std() if seg.std() >= 1e-3 else 1.0
     Z = (lq - mean[:, None]) / std[:, None]
-    F = day_features(dates)
     with torch.no_grad():
-        x_dl = torch.from_numpy(Z[:, -28:, None].copy())
-        x_at = torch.from_numpy(np.concatenate([Z[:, -56:, None], np.broadcast_to(F[None, -56:], (len(Z), 56, 4))], 2).copy())
-        back = lambda p: np.clip(np.expm1(p.numpy() * std[:, None] + mean[:, None]), 0, None)
-        p_dl, p_at = back(dl(x_dl)), back(at(x_at))
-    p_ens = (p_dl + p_at) / 2
+        x = torch.from_numpy(Z[:, -days:, None].astype(np.float32).copy())           # 최근 56일 판매량
+        pred = np.clip(np.expm1(net(x).numpy() * std[:, None] + mean[:, None]), 0, None)
     never = Q.sum(1) == 0                                                              # 한 번도 안 팔린 상품은 0
-    p_dl[never] = p_at[never] = p_ens[never] = 0
+    pred[never] = 0
     out = []
     for i, p in enumerate(product_ids):
         for h in range(H):
             out.append(dict(product_id=int(p), forecast_date=today + dt.timedelta(days=h),
-                            dlinear=round(float(p_dl[i, h]), 2), attention=round(float(p_at[i, h]), 2), predicted_quantity=round(float(p_ens[i, h]), 2)))
+                            predicted_quantity=round(float(pred[i, h]), 2)))
     return pd.DataFrame(out)
 
 
@@ -136,7 +120,7 @@ def main():
         from sqlalchemy import text
         now = dt.datetime.now()
         rows = [dict(product_id=r.product_id, base_date=today, forecast_date=r.forecast_date, predicted_quantity=r.predicted_quantity,
-                     model_name="dlinear+attention" + ("(demo)" if a.demo else ""), created_at=now) for r in fc.itertuples()]
+                     model_name="patchtst" + ("(demo)" if a.demo else ""), created_at=now) for r in fc.itertuples()]
         with engine.begin() as c:
             if engine.dialect.name == "postgresql": c.execute(text(CREATE_SQL))
             c.execute(text("DELETE FROM demand_forecasts WHERE base_date = :d"), {"d": today})

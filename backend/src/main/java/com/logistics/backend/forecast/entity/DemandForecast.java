@@ -45,7 +45,7 @@ public class DemandForecast {
     private double predictedQuantity; // 그날 예상 판매 개수 (소수)
 
     @Column(name = "model_name", nullable = false, length = 50)
-    private String modelName; // "dlinear+attention" (시연 데이터면 "(demo)" 가 붙음)
+    private String modelName; // "patchtst" (시연 데이터면 "(demo)" 가 붙음)
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

@@ -1,13 +1,14 @@
 # ai/ — 판매량 예측 AI (수요 예측)
 
 상품별 최근 판매 기록으로 **앞으로 14일 하루 판매량**을 예측해 `demand_forecasts` 테이블에 저장한다.
-모델은 **DLinear(28일) + Attention(56일, 달력) 앙상블**. 설계 · 실험 결과 · 테이블 · 계산 규칙은 [`docs/AI_FORECAST.md`](../docs/AI_FORECAST.md) 참고.
+모델은 **PatchTST(최근 56일 판매량)**. 이전 모델은 DLinear(28일) + Attention(56일, 달력) 앙상블. 설계 · 실험 결과 · 테이블 · 계산 규칙은 [`docs/AI_FORECAST.md`](../docs/AI_FORECAST.md) 참고.
 
 ## 폴더 구조
 ```
 ai/
 ├─ requirements.txt
-├─ models/              학습된 모델 (dlinear.pt, attention.pt, model_config.json) — git 에 포함
+├─ models/              학습된 모델 (patchtst.pt, model_config.json) — git 에 포함
+│  └─ previous/        이전 모델 (dlinear.pt, attention.pt: DLinear 28일 + Attention 56일 앙상블) — 지금은 쓰지 않음
 ├─ data/
 │  ├─ demo/             시연용 판매 패턴 (demo_patterns.npy) — git 에 포함
 │  ├─ raw/              DACON 원본 데이터 (git 제외, 재학습할 때만 필요)
@@ -18,7 +19,7 @@ ai/
    ├─ make_shop_history.py  시연용: DACON 판매 패턴 → 쇼핑몰 규모 과거 판매 CSV (백엔드가 과거 주문으로 만든다)
    ├─ train_final.py    최종 모델 학습 (models/ 에 저장)
    ├─ preprocess.py     DACON 데이터 전처리
-   ├─ experiment.py     모델 코드 (DLinear, LSTM/GRU/Attention) · 실험 실행
+   ├─ experiment.py     모델 코드 (PatchTST, DLinear, LSTM/GRU/Attention) · 실험 실행
    ├─ config.py, dataset.py
    └─ research/         실험 기록 (exp13, exp14, 키워드 · 공휴일 비교 등)
 ```

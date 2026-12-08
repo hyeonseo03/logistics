@@ -131,9 +131,31 @@ class DLinear(nn.Module):
         return self.trend(trend) + self.rest(s - trend)
 
 
+class PatchTST(nn.Module):
+    """2023 · 판매량을 7일씩 묶은 조각(패치)을 단어처럼 Transformer에 넣는다. 판매량만 사용, 상품마다 따로 계산.
+    최근 7일 평균을 기준값으로 빼고 예측한 뒤 다시 더한다 (다른 모델과 같은 '수준 + 변화량' 방식)."""
+    def __init__(self, days, horizon=C.OUTPUT_DAYS, patch=7, d=64, heads=4, layers=2):
+        super().__init__()
+        self.patch = patch
+        n = days // patch                                     # 56일 → 8조각
+        self.emb = nn.Linear(patch, d)                        # 조각 하나(7일) → 64차원
+        self.pos = nn.Parameter(torch.randn(1, n, d) * 0.02)  # 몇 번째 조각인지 위치 정보
+        layer = nn.TransformerEncoderLayer(d, heads, dim_feedforward=128, dropout=0.1, batch_first=True)
+        self.enc = nn.TransformerEncoder(layer, layers)       # 조각끼리 Attention
+        self.head = nn.Sequential(nn.Flatten(), nn.Dropout(0.1), nn.Linear(n * d, horizon))
+
+    def forward(self, x):
+        s = x[:, :, 0]                                        # (B, 날짜) 판매량만
+        lvl = s[:, -7:].mean(1, keepdim=True)                 # 기준값 = 최근 7일 평균
+        z = (s - lvl).unfold(1, self.patch, self.patch)       # (B, 8, 7)
+        return self.head(self.enc(self.emb(z) + self.pos)) + lvl
+
+
 def make_model(cfg, n_feat):
     if cfg["model"] == "dlinear":
         return DLinear(cfg["input_days"])
+    if cfg["model"] == "patchtst":
+        return PatchTST(cfg["input_days"])
     return RNNModel(n_feat, cfg["model"], cfg["hidden"], cfg["layers"])
 
 
